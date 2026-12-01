@@ -18,22 +18,31 @@ public class SpilledMilkEffect extends StatusEffect {
     }
 
     @Override
-    public void applyUpdateEffect(LivingEntity entity, int amplifier) {
+    public boolean applyUpdateEffect(LivingEntity entity, int amplifier) {
         if (entity instanceof PlayerEntity playerEntity)
         {
+            boolean succeeded = false;
+
             PlayerEntityAccess playerEntityAccess = (PlayerEntityAccess) playerEntity;
             if (playerEntityAccess.getMilk() > 0)
             {
                 playerEntityAccess.setMilk(playerEntityAccess.getMilk() - 1);
+                succeeded = true;
             }
             if (playerEntityAccess.getMilkSaturation() > 0)
             {
                 playerEntityAccess.setMilkSaturation(playerEntityAccess.getMilkSaturation() - 1);
+                succeeded = true;
             }
+
             if (playerEntityAccess.getMilkTimer() > 0)
             {
                 playerEntityAccess.setMilkTimer(0);
             }
+
+            return succeeded;
+
         }
+        return false;
     }
 }

@@ -1,12 +1,12 @@
 package gay.nyako.nyakomod.item;
 
+import gay.nyako.nyakomod.NyakoComponents;
+import gay.nyako.nyakomod.components.MonitorComponent;
 import gay.nyako.nyakomod.entity.MonitorEntity;
-import net.minecraft.entity.EntityType;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.ItemUsageContext;
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -28,13 +28,14 @@ public class MonitorItem extends Item {
             return ActionResult.FAIL;
         } else {
             World world = context.getWorld();
-            var nbt = itemStack.getNbt();
             MonitorEntity monitorEntity = new MonitorEntity(world, blockPos2, direction);
-            if (nbt != null && nbt.contains("monitor")) {
-                var monitor = nbt.getCompound("monitor");
-                monitorEntity.setMonitorWidth(monitor.getInt("width"));
-                monitorEntity.setMonitorHeight(monitor.getInt("height"));
-                monitorEntity.setURL(monitor.getString("url"));
+
+            if (itemStack.contains(NyakoComponents.MONITOR_DATA)) {
+                MonitorComponent monitor = itemStack.get(NyakoComponents.MONITOR_DATA);
+
+                monitorEntity.setMonitorWidth(monitor.width());
+                monitorEntity.setMonitorHeight(monitor.height());
+                monitorEntity.setURL(monitor.url());
             }
 
             if (monitorEntity.canStayAttached()) {

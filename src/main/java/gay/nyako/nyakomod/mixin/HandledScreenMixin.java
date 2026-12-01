@@ -1,5 +1,6 @@
 package gay.nyako.nyakomod.mixin;
 
+import gay.nyako.nyakomod.NyakoComponents;
 import gay.nyako.nyakomod.access.SlotAccess;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
@@ -47,18 +48,22 @@ public class HandledScreenMixin extends Screen {
         var scale = ((SlotAccess) slot).getScale();
 
         if (scale != 1) {
-            var hadNBT = stack.hasNbt();
-            var nbt = stack.getOrCreateNbt();
-            nbt.putInt("renderScale", scale);
-            context.drawItem(stack, x, y, seed);
-            if (hadNBT) {
-                nbt.remove("renderScale");
+            var hadScale = stack.contains(NyakoComponents.SCALE);
+            var itemScale = stack.getOrDefault(NyakoComponents.SCALE, 1.0);
+
+            if (!hadScale) {
+                stack.set(NyakoComponents.SCALE, (double) scale);
             } else {
-                stack.setNbt(null);
+                stack.set(NyakoComponents.SCALE, itemScale * scale);
             }
-        }
-        else
-        {
+            context.drawItem(stack, x, y, seed);
+
+            if (!hadScale) {
+                stack.remove(NyakoComponents.SCALE);
+            } else {
+                stack.set(NyakoComponents.SCALE, itemScale);
+            }
+        } else {
             context.drawItem(stack, x, y, seed);
         }
     }
@@ -68,14 +73,21 @@ public class HandledScreenMixin extends Screen {
         var scale = ((SlotAccess) slot).getScale();
 
         if (scale != 1) {
-            var hadNBT = stack.hasNbt();
-            var nbt = stack.getOrCreateNbt();
-            nbt.putInt("renderScale", scale);
-            context.drawItemInSlot(textRenderer, stack, x / scale, y / scale, countOverride);
-            if (hadNBT) {
-                nbt.remove("renderScale");
+            var hadScale = stack.contains(NyakoComponents.SCALE);
+            var itemScale = stack.getOrDefault(NyakoComponents.SCALE, 1.0);
+
+            if (!hadScale) {
+                stack.set(NyakoComponents.SCALE, (double) scale);
             } else {
-                stack.setNbt(null);
+                stack.set(NyakoComponents.SCALE, itemScale * scale);
+            }
+
+            context.drawItemInSlot(textRenderer, stack, x, y, countOverride);
+
+            if (!hadScale) {
+                stack.remove(NyakoComponents.SCALE);
+            } else {
+                stack.set(NyakoComponents.SCALE, itemScale);
             }
         }
         else

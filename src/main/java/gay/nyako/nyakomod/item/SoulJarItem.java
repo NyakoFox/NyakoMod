@@ -1,29 +1,40 @@
 package gay.nyako.nyakomod.item;
 
-import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.client.item.TooltipContext;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import gay.nyako.nyakomod.NyakoComponents;
+import net.minecraft.block.BlockState;
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.NbtComponent;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.ItemUsageContext;
+import net.minecraft.item.Items;
+import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.registry.Registries;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
-import net.minecraft.text.TranslatableTextContent;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
+import net.minecraft.world.event.GameEvent;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.*;
+import java.util.List;
+import java.util.Objects;
 
 public class SoulJarItem extends Item {
+    public static final MapCodec<EntityType<?>> ENTITY_TYPE_MAP_CODEC = Registries.ENTITY_TYPE.getCodec().fieldOf("id");
 
     public SoulJarItem(Settings settings) {
         super(settings);
@@ -42,75 +53,93 @@ public class SoulJarItem extends Item {
         BlockPos pos = context.getBlockPos();
         World world = context.getWorld();
         ItemStack stack = context.getStack();
+        Direction direction = context.getSide();
+        BlockState blockState = world.getBlockState(pos);
 
-        if (spawnEntity(pos,context.getSide(),world,stack)) {
+        BlockPos adjustedPos;
+        if (blockState.getCollisionShape(world, pos).isEmpty()) {
+            adjustedPos = pos;
+        } else {
+            adjustedPos = pos.offset(direction);
+        }
+
+        if (spawnEntity(pos, adjustedPos, context.getSide(), world, context.getPlayer(), stack)) {
             return ActionResult.success(true);
         }
         return ActionResult.PASS;
 
     }
 
+    public EntityType<?> getEntityType(ItemStack stack) {
+        NbtComponent nbtComponent = stack.getOrDefault(DataComponentTypes.ENTITY_DATA, NbtComponent.DEFAULT);
+        return nbtComponent.get(ENTITY_TYPE_MAP_CODEC).result().orElse(null);
+    }
+
     public ItemStack captureEntity(ItemStack stack, @Nullable PlayerEntity user, LivingEntity entity) {
-        NbtCompound tag = stack.getOrCreateNbt();
-        if (entity == null || !entity.isAlive() || tag.contains("entity") || entity instanceof PlayerEntity) {
+        if (entity == null || !entity.isAlive() || stack.contains(DataComponentTypes.ENTITY_DATA) || entity instanceof PlayerEntity) {
             return null;
         }
         if (user != null && user.getWorld().isClient) return null;
-
 
         entity.stopRiding();
         entity.removeAllPassengers();
         NbtCompound entityData = new NbtCompound();
         if (!entity.saveNbt(entityData)) return null;
 
-        tag.put("entity", entityData);
-        tag.putString("entityName", entity.getDisplayName().getString());
+        entityData.remove("Motion");
+        entityData.remove("FallDistance");
+        entityData.remove("FallDistance");
+        entityData.remove("Pos");
+        entityData.remove("UUID");
 
+        stack.set(DataComponentTypes.ENTITY_DATA, NbtComponent.of(entityData));
+        stack.set(NyakoComponents.SOUL_JAR_ENTITY_NAME, entity.getDisplayName().getString());
 
         entity.getEntityWorld().playSound(null, entity.getBlockPos(), SoundEvents.ITEM_BOTTLE_FILL_DRAGONBREATH, SoundCategory.BLOCKS, 1.0F, 1.0F);
         entity.remove(Entity.RemovalReason.KILLED);
         return stack;
     }
 
+    public ItemStack dispense(World world, ItemStack stack, BlockPos pos, boolean alignPosition)
+    {
+        Entity entity = getEntityType(stack).spawnFromItemStack((ServerWorld)world, stack, null, pos, SpawnReason.DISPENSER, alignPosition, false);
 
-    public boolean spawnEntity(BlockPos pos, Direction direction, World world, ItemStack stack) {
-        NbtCompound tag = stack.getOrCreateNbt();
-        if (!tag.contains("entity")) return false;
+        if (entity != null) {
+            stack.remove(DataComponentTypes.ENTITY_DATA);
+            world.playSound(null, pos, SoundEvents.ITEM_BOTTLE_FILL_DRAGONBREATH, SoundCategory.BLOCKS, 1.0F, 1.0F);
+        }
+
+        return stack;
+    }
+
+    public boolean spawnEntity(BlockPos initialPos, BlockPos spawnPos, Direction direction, World world, PlayerEntity player, ItemStack stack) {
         if (world.isClient) return false;
 
-        BlockPos offset_pos = pos.offset(direction);
-        NbtCompound compoundTag = (NbtCompound) tag.get("entity").copy();
-        tag.remove("entity");
-        tag.remove("entityName");
-        compoundTag.remove("Passengers");
-        compoundTag.remove("Leash");
-        compoundTag.remove("UUID");
-        compoundTag.remove("Motion");
-        compoundTag.remove("OnGround");
-        compoundTag.remove("FallDistance");
+        NbtComponent nbtComponent = stack.get(DataComponentTypes.ENTITY_DATA);
+        if (nbtComponent == null)
+        {
+            return false;
+        }
 
+        EntityType<?> entityType = this.getEntityType(stack);
+        if (entityType.spawnFromItemStack((ServerWorld)world, stack, player, spawnPos, SpawnReason.EVENT, true, !Objects.equals(initialPos, spawnPos) && direction == Direction.UP) != null) {
+            stack.remove(DataComponentTypes.ENTITY_DATA);
+            world.emitGameEvent(player, GameEvent.ENTITY_PLACE, initialPos);
+        }
 
-        Entity entity = EntityType.loadEntityWithPassengers(compoundTag, world, (entityx) -> {
-            return entityx;
-        });
-
-        entity.setPosition(offset_pos.getX() + 0.5D,offset_pos.getY(),offset_pos.getZ() + 0.5D);
-        world.spawnEntity(entity);
-
-        world.playSound(null, pos, SoundEvents.ITEM_BOTTLE_FILL_DRAGONBREATH, SoundCategory.BLOCKS, 1.0F, 1.0F);
+        world.playSound(null, spawnPos, SoundEvents.ITEM_BOTTLE_FILL_DRAGONBREATH, SoundCategory.BLOCKS, 1.0F, 1.0F);
         return true;
     }
 
     @Override
-    public void appendTooltip(ItemStack itemStack, World world, List<Text> tooltip, TooltipContext tooltipContext) {
-        NbtCompound tag = itemStack.getOrCreateNbt();
-        if (itemStack.getOrCreateNbt().contains("entity")) {
-            tooltip.add(Text.translatable("item.nyakomod.soul_jar.tooltip", tag.getString("entityName")));
+    public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
+        if (stack.contains(DataComponentTypes.ENTITY_DATA) && stack.contains(NyakoComponents.SOUL_JAR_ENTITY_NAME)) {
+            tooltip.add(Text.translatable("item.nyakomod.soul_jar.tooltip", stack.get(NyakoComponents.SOUL_JAR_ENTITY_NAME)));
         }
     }
 
     @Override
     public boolean hasGlint(ItemStack stack) {
-        return stack.getOrCreateNbt().contains("entity");
+        return stack.contains(DataComponentTypes.ENTITY_DATA);
     }
 }

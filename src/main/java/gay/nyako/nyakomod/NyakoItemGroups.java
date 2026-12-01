@@ -11,7 +11,6 @@ import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.text.Text;
-import net.minecraft.util.Identifier;
 
 public class NyakoItemGroups {
     private static final ItemGroup CUSTOM_ITEMS = register("custom_items", FabricItemGroup.builder()
@@ -111,7 +110,7 @@ public class NyakoItemGroups {
                 entries.add(NyakoItems.MUSIC_DISC_MASK);
                 entries.add(NyakoItems.MUSIC_DISC_CLUNK);
                 entries.add(NyakoItems.MUSIC_DISC_MERRY);
-                entries.add(NyakoItems.MUSIC_DISC_WEEZED);
+                entries.add(NyakoItems.MUSIC_DISC_SAY_IT_AINT_SO);
                 entries.add(NyakoItems.MUSIC_DISC_MOONLIGHT);
                 entries.add(NyakoItems.MUSIC_DISC_WELCOME);
                 entries.add(NyakoItems.MUSIC_DISC_SKIBIDI);
@@ -120,7 +119,9 @@ public class NyakoItemGroups {
                 entries.add(NyakoItems.MUSIC_DISC_ICEMAN);
                 entries.add(NyakoItems.MUSIC_DISC_DONT_TAP_THE_GLASS);
                 entries.add(NyakoItems.MUSIC_DISC_GAMERS_DELIGHT);
-                entries.add(EnchantedBookItem.forEnchantment(new EnchantmentLevelEntry(NyakoMod.CUNKLESS_CURSE_ENCHANTMENT, 1)));
+                entries.add(EnchantedBookItem.forEnchantment(new EnchantmentLevelEntry(
+                        context.lookup().getWrapperOrThrow(RegistryKeys.ENCHANTMENT).getOrThrow(NyakoMod.CUNKLESS_CURSE_ENCHANTMENT), 1
+                )));
                 entries.add(NyakoItems.ECHO_DIRT);
                 entries.add(NyakoItems.ECHO_STONE);
                 entries.add(NyakoItems.ECHO_GROWTH);

@@ -2,6 +2,7 @@ package gay.nyako.nyakomod;
 
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
+import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.sound.BlockSoundGroup;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
@@ -25,20 +26,19 @@ public class NyakoSoundEvents {
 
     public static final SoundEvent ENTITY_BOMB_THROW    = register("entity.bomb.throw");
 
-    public static final SoundEvent MUSIC_DISC_WOLVES    = NyakoDiscs.WOLVES.soundEvent();
-    public static final SoundEvent MUSIC_DISC_MASK      = NyakoDiscs.MASK.soundEvent();
-    public static final SoundEvent MUSIC_DISC_CLUNK     = NyakoDiscs.CLUNK.soundEvent();
-    public static final SoundEvent MUSIC_DISC_MERRY     = NyakoDiscs.MERRY.soundEvent();
-    public static final SoundEvent MUSIC_DISC_WEEZED    = NyakoDiscs.WEEZED.soundEvent();
-    public static final SoundEvent MUSIC_DISC_MOONLIGHT = NyakoDiscs.MOONLIGHT.soundEvent();
-    public static final SoundEvent MUSIC_DISC_WELCOME   = NyakoDiscs.WELCOME.soundEvent();
-    public static final SoundEvent MUSIC_DISC_SKIBIDI   = NyakoDiscs.SKIBIDI.soundEvent();
-    public static final SoundEvent MUSIC_DISC_MERRY2    = NyakoDiscs.MERRY2.soundEvent();
-    public static final SoundEvent MUSIC_DISC_SKIBIDI_REAL = NyakoDiscs.SKIBIDI_REAL.soundEvent();
-    public static final SoundEvent MUSIC_DISC_DONT_TAP_THE_GLASS = NyakoDiscs.DONT_TAP_THE_GLASS.soundEvent();
-    public static final SoundEvent MUSIC_DISC_ICEMAN = NyakoDiscs.ICEMAN.soundEvent();
-    public static final SoundEvent MUSIC_DISC_GAMERS_DELIGHT = NyakoDiscs.GAMERS_DELIGHT.soundEvent();
-
+    public static final RegistryEntry.Reference<SoundEvent> MUSIC_DISC_WOLVES = registerReference("music_disc.wolves");
+    public static final RegistryEntry.Reference<SoundEvent> MUSIC_DISC_MASK = registerReference("music_disc.mask");
+    public static final RegistryEntry.Reference<SoundEvent> MUSIC_DISC_CLUNK = registerReference("music_disc.clunk");
+    public static final RegistryEntry.Reference<SoundEvent> MUSIC_DISC_MERRY = registerReference("music_disc.merry");
+    public static final RegistryEntry.Reference<SoundEvent> MUSIC_DISC_SAY_IT_AINT_SO = registerReference("music_disc.say_it_aint_so");
+    public static final RegistryEntry.Reference<SoundEvent> MUSIC_DISC_MOONLIGHT = registerReference("music_disc.moonlight");
+    public static final RegistryEntry.Reference<SoundEvent> MUSIC_DISC_WELCOME = registerReference("music_disc.welcome");
+    public static final RegistryEntry.Reference<SoundEvent> MUSIC_DISC_SKIBIDI = registerReference("music_disc.skibidi");
+    public static final RegistryEntry.Reference<SoundEvent> MUSIC_DISC_MERRY2 = registerReference("music_disc.merry2");
+    public static final RegistryEntry.Reference<SoundEvent> MUSIC_DISC_SKIBIDI_REAL = registerReference("music_disc.skibidi_real");
+    public static final RegistryEntry.Reference<SoundEvent> MUSIC_DISC_DONT_TAP_THE_GLASS = registerReference("music_disc.dont_tap_the_glass");
+    public static final RegistryEntry.Reference<SoundEvent> MUSIC_DISC_ICEMAN = registerReference("music_disc.iceman");
+    public static final RegistryEntry.Reference<SoundEvent> MUSIC_DISC_GAMERS_DELIGHT = registerReference("music_disc.gamers_delight");
 
     public static final BlockSoundGroup SPUNCH_BLOCK_SOUND_GROUP = new BlockSoundGroup(1.0f, 1.2f, SPUNCH_BLOCK, SoundEvents.BLOCK_STONE_STEP, SPUNCH_BLOCK, SoundEvents.BLOCK_STONE_HIT, SoundEvents.BLOCK_STONE_FALL);
 
@@ -52,6 +52,11 @@ public class NyakoSoundEvents {
     public static SoundEvent register(String name) {
         Identifier identifier = NyakoMod.id(name);
         return Registry.register(Registries.SOUND_EVENT, identifier, SoundEvent.of(identifier));
+    }
+
+    private static RegistryEntry.Reference<SoundEvent> registerReference(String id) {
+        Identifier identifier = NyakoMod.id(id);
+        return Registry.registerReference(Registries.SOUND_EVENT, identifier, SoundEvent.of(identifier));
     }
 
     public static void register() {

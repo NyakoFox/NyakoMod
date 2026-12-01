@@ -1,6 +1,6 @@
 package gay.nyako.nyakomod.access;
 
 public interface DragonFireballEntityAccess {
-    void setFromAttack(boolean fromAttack);
-    boolean isFromAttack();
+    void nyakoMod$setFromAttack(boolean fromAttack);
+    boolean nyakoMod$isFromAttack();
 }

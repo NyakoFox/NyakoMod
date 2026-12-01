@@ -1,0 +1,21 @@
+{
+	"outcomes": [
+		{
+			"type": "nyakomod:item",
+			"item": "minecraft:written_book",
+			"count": 1,
+            "components": {
+                "minecraft:written_book_content": {
+                    "pages": [
+                        "[[{\"text\":\"Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer vestibulum lorem blandit, sodales sem sit amet, hendrerit sapien. Curabitur nec mauris efficitur, lobortis urna eu, lobortis ante. Suspendisse vel risus porttitor, fringilla purus in, posuere sapien. Morbi egestas\",\"color\":\"black\"}]]",
+                        "[[{\"text\":\"vestibulum tortor. Proin congue aliquam nibh nec vehicula. Etiam non blandit eros. Donec sed neque interdum, semper enim at, bibendum diam. Nunc ullamcorper neque lacinia arcu iaculis, tristique bibendum turpis lacinia. Curabitur sed libero interdum, convallis enim ac, sollicitudin\",\"color\":\"black\"}]]",
+                        "[[{\"text\":\"Sed facilisis mi ut lorem mollis gravida. Sed nec finibus odio. Sed aliquet porttitor nisi maximus viverra. Mauris et lectus velit. Vivamus quis metus ac mauris fringilla aliquet. Donec lobortis blandit erat sit amet eleifend.\",\"color\":\"black\"}]]"
+                    ],
+                    "title": "Legal Document",
+                    "author": "Government",
+                    "generation": 0
+                }
+            }
+		}
+	]
+}

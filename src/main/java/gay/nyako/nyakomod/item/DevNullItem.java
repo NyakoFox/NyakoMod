@@ -1,12 +1,15 @@
 package gay.nyako.nyakomod.item;
 
-import net.minecraft.client.item.TooltipContext;
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.NbtComponent;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.inventory.StackReference;
 import net.minecraft.item.Item;
+import net.minecraft.item.Item.TooltipContext;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.ItemUsageContext;
+import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.screen.slot.Slot;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -19,7 +22,7 @@ import net.minecraft.util.TypedActionResult;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
-import org.jetbrains.annotations.Nullable;
+
 import java.util.List;
 
 public class DevNullItem extends Item {
@@ -34,11 +37,15 @@ public class DevNullItem extends Item {
         }
 
         if (!otherStack.isEmpty()) {
-            var nbt = stack.getOrCreateNbt();
+            var nbt = getCustomData(stack);
             if (nbt.contains("stored_item")) {
-                var stored = getStoredItem(stack);
-                if (ItemStack.canCombine(otherStack, stored)) {
+                var stored = getStoredItem(stack, player.getWorld().getRegistryManager());
+                if (stored == null || stored.isEmpty()) {
+                    return false;
+                }
+                if (ItemStack.areItemsAndComponentsEqual(otherStack, stored)) {
                     nbt.putInt("stored_count", nbt.getInt("stored_count") + otherStack.getCount());
+                    stack.set(DataComponentTypes.CUSTOM_DATA, NbtComponent.of(nbt));
                     otherStack.setCount(0);
                     return true;
                 } else {
@@ -49,23 +56,23 @@ public class DevNullItem extends Item {
             var count = otherStack.getCount();
             otherStack.setCount(1);
 
-            NbtCompound compound = new NbtCompound();
-            otherStack.writeNbt(compound);
-
-            nbt.put("stored_item", compound);
+            nbt.put("stored_item", otherStack.encode(player.getWorld().getRegistryManager()));
             nbt.putInt("stored_count", count);
-
-            stack.setNbt(nbt);
+            nbt.putInt("stored_max_count", otherStack.getMaxCount());
+            stack.set(DataComponentTypes.CUSTOM_DATA, NbtComponent.of(nbt));
             otherStack.setCount(0);
 
             return true;
         } else {
-            var nbt = stack.getOrCreateNbt();
+            var nbt = getCustomData(stack);
             if (!nbt.contains("stored_item")) {
                 return false;
             }
 
-            var stored = getStoredItem(stack);
+            var stored = getStoredItem(stack, player.getWorld().getRegistryManager());
+            if (stored == null || stored.isEmpty()) {
+                return false;
+            }
             var count = nbt.getInt("stored_count");
             var extra = Math.min(64, count);
 
@@ -73,16 +80,18 @@ public class DevNullItem extends Item {
             holdStack.setCount(extra);
             nbt.putInt("stored_count", count - extra);
 
+            stack.set(DataComponentTypes.CUSTOM_DATA, NbtComponent.of(nbt));
             dropContents(stack, player);
             cursorStackReference.set(holdStack);
             return true;
         }
     }
 
-    public static ItemStack getStoredItem(ItemStack stack) {
-        var nbt = stack.getOrCreateNbt();
+    public static ItemStack getStoredItem(ItemStack stack, net.minecraft.registry.RegistryWrapper.WrapperLookup registryLookup) {
+        var nbt = getCustomData(stack);
         if (nbt.contains("stored_item")) {
-            return ItemStack.fromNbt(nbt.getCompound("stored_item"));
+            var stored = ItemStack.fromNbtOrEmpty(registryLookup, nbt.getCompound("stored_item"));
+            return stored.isEmpty() ? null : stored;
         }
 
         return null;
@@ -97,9 +106,9 @@ public class DevNullItem extends Item {
     public ActionResult useOnBlock(ItemUsageContext context) {
         var stack = context.getStack();
 
-        var stored = getStoredItem(stack);
-        if (stored != null) {
-            var nbt = stack.getOrCreateNbt();
+        var stored = getStoredItem(stack, context.getWorld().getRegistryManager());
+        if (stored != null && !stored.isEmpty()) {
+            var nbt = getCustomData(stack);
             if (nbt.getInt("stored_count") <= 0) {
                 return ActionResult.FAIL;
             }
@@ -116,6 +125,7 @@ public class DevNullItem extends Item {
             var diff = originalCount - stored.getCount();
             player.setStackInHand(hand, stack);
             nbt.putInt("stored_count", nbt.getInt("stored_count") - diff);
+            stack.set(DataComponentTypes.CUSTOM_DATA, NbtComponent.of(nbt));
 
             return result;
         } else {
@@ -135,12 +145,15 @@ public class DevNullItem extends Item {
     }
 
     private static boolean dropContents(ItemStack stack, PlayerEntity player) {
-        NbtCompound nbtCompound = stack.getOrCreateNbt();
+        NbtCompound nbtCompound = getCustomData(stack);
         if (!nbtCompound.contains("stored_item")) {
             return false;
         }
         if (player instanceof ServerPlayerEntity) {
-            var stored = getStoredItem(stack);
+            var stored = getStoredItem(stack, player.getWorld().getRegistryManager());
+            if (stored == null || stored.isEmpty()) {
+                return false;
+            }
             var count = nbtCompound.getInt("stored_count");
 
             var extra = count % stored.getMaxCount();
@@ -160,15 +173,17 @@ public class DevNullItem extends Item {
         }
         nbtCompound.remove("stored_item");
         nbtCompound.remove("stored_count");
+        nbtCompound.remove("stored_max_count");
+        stack.set(DataComponentTypes.CUSTOM_DATA, NbtComponent.of(nbtCompound));
         return true;
     }
 
     @Override
-    public void appendTooltip(ItemStack stack, @Nullable World world, List<Text> tooltip, TooltipContext context) {
-        NbtCompound tag = stack.getOrCreateNbt();
+    public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
+        NbtCompound tag = getCustomData(stack);
         if (tag.contains("stored_item")) {
             var stored = tag.getCompound("stored_item");
-            var s = ItemStack.fromNbt(stored);
+            var s = ItemStack.fromNbtOrEmpty(context.getRegistryLookup(), stored);
             tooltip.add(Text.translatable("Stored: %s", s.getName()));
             tooltip.add(Text.translatable("Count: %s", tag.getInt("stored_count")));
         }
@@ -181,20 +196,26 @@ public class DevNullItem extends Item {
 
     @Override
     public boolean isItemBarVisible(ItemStack stack) {
-        return stack.getOrCreateNbt().contains("stored_item");
+        return getCustomData(stack).contains("stored_item");
     }
 
     @Override
     public int getItemBarStep(ItemStack stack) {
-        var nbt = stack.getOrCreateNbt();
+        var nbt = getCustomData(stack);
         if (nbt.contains("stored_item")) {
-            var stored = getStoredItem(stack);
-            var max = stored.getMaxCount();
+            var max = nbt.getInt("stored_max_count");
+            if (max <= 0) {
+                return 0;
+            }
             var storedCount = max - Math.min(max, nbt.getInt("stored_count"));
 
             return Math.round(13.0f - (float)storedCount * 13.0f / (float)max);
         }
 
         return 0;
+    }
+
+    private static NbtCompound getCustomData(ItemStack stack) {
+        return stack.getOrDefault(DataComponentTypes.CUSTOM_DATA, NbtComponent.DEFAULT).copyNbt();
     }
 }

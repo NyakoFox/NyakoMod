@@ -2,10 +2,12 @@ package gay.nyako.nyakomod.item;
 
 import gay.nyako.nyakomod.NyakoMod;
 import gay.nyako.nyakomod.entity.PetEntity;
-import net.minecraft.client.item.TooltipContext;
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.NbtComponent;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.text.Text;
 import net.minecraft.util.Hand;
@@ -44,7 +46,7 @@ public class PetChangeSummonItem<T extends PetEntity> extends PetSummonItem<T> {
     @Override
     public TypedActionResult<ItemStack> performAction(World world, PlayerEntity player, Hand hand) {
         var stack = player.getStackInHand(hand);
-        var nbt = stack.getOrCreateNbt();
+        var nbt = stack.getOrDefault(DataComponentTypes.CUSTOM_DATA, NbtComponent.DEFAULT).copyNbt();
 
         if (nbt.contains("variation")) {
             var index = nbt.getInt("variation") + 1;
@@ -56,11 +58,13 @@ public class PetChangeSummonItem<T extends PetEntity> extends PetSummonItem<T> {
             nbt.putInt("variation", 1);
         }
 
+        stack.set(DataComponentTypes.CUSTOM_DATA, NbtComponent.of(nbt));
+
         return TypedActionResult.success(player.getStackInHand(hand));
     }
 
     public PetVariation getVariation(ItemStack stack) {
-        var nbt = stack.getOrCreateNbt();
+        var nbt = stack.getOrDefault(DataComponentTypes.CUSTOM_DATA, NbtComponent.DEFAULT).copyNbt();
         if (nbt.contains("variation")) {
             var index = nbt.getInt("variation");
             if (index < variations.size()) {
@@ -72,8 +76,8 @@ public class PetChangeSummonItem<T extends PetEntity> extends PetSummonItem<T> {
     }
 
     @Override
-    public void appendTooltip(ItemStack itemStack, World world, List<Text> tooltip, TooltipContext tooltipContext) {
-        NbtCompound tag = itemStack.getOrCreateNbt();
+    public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
+        NbtCompound tag = stack.getOrDefault(DataComponentTypes.CUSTOM_DATA, NbtComponent.DEFAULT).copyNbt();
         PetVariation variation = variations.get(0);
 
         if (tag.contains("variation")) {

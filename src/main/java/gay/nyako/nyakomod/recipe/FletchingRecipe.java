@@ -2,25 +2,21 @@ package gay.nyako.nyakomod.recipe;
 
 import gay.nyako.nyakomod.NyakoRecipeSerializers;
 import gay.nyako.nyakomod.NyakoRecipeTypes;
-import net.minecraft.inventory.CraftingInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.recipe.Ingredient;
 import net.minecraft.recipe.Recipe;
 import net.minecraft.recipe.RecipeSerializer;
 import net.minecraft.recipe.RecipeType;
-import net.minecraft.registry.DynamicRegistryManager;
-import net.minecraft.util.Identifier;
+import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.world.World;
 
-public class FletchingRecipe implements Recipe<CraftingInventory> {
-    protected final String group;
+public class FletchingRecipe implements Recipe<FletchingRecipeInput> {
     protected final ItemStack output;
     protected final Ingredient head;
     protected final Ingredient shaft;
     protected final Ingredient fletching;
 
-    public FletchingRecipe(String group, ItemStack output, Ingredient head, Ingredient shaft, Ingredient fletching) {
-        this.group = group;
+    public FletchingRecipe(ItemStack output, Ingredient head, Ingredient shaft, Ingredient fletching) {
         this.output = output;
 
         this.head = head;
@@ -41,15 +37,15 @@ public class FletchingRecipe implements Recipe<CraftingInventory> {
     }
 
     @Override
-    public boolean matches(CraftingInventory inventory, World world) {
-        return getHead().test(inventory.getStack(0)) &&
-               getShaft().test(inventory.getStack(1)) &&
-               getFletching().test(inventory.getStack(2));
+    public boolean matches(FletchingRecipeInput input, World world) {
+        return getHead().test(input.getStackInSlot(0)) &&
+               getShaft().test(input.getStackInSlot(1)) &&
+               getFletching().test(input.getStackInSlot(2));
     }
 
     @Override
-    public ItemStack craft(CraftingInventory inventory, DynamicRegistryManager registryManager) {
-        return getResult(registryManager).copy();
+    public ItemStack craft(FletchingRecipeInput input, RegistryWrapper.WrapperLookup lookup) {
+        return getResult(lookup).copy();
     }
 
     @Override
@@ -58,11 +54,11 @@ public class FletchingRecipe implements Recipe<CraftingInventory> {
     }
 
     @Override
-    public ItemStack getResult(DynamicRegistryManager registryManager) {
+    public ItemStack getResult(RegistryWrapper.WrapperLookup registriesLookup) {
         return output;
     }
 
-    public ItemStack getResult() {
+    public ItemStack getOutput() {
         return output.copy();
     }
 

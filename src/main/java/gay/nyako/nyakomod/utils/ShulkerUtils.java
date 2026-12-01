@@ -1,7 +1,7 @@
 package gay.nyako.nyakomod.utils;
 
 import net.minecraft.block.Block;
-import net.minecraft.item.*;
+import net.minecraft.item.ItemStack;
 import net.minecraft.registry.tag.BlockTags;
 
 public class ShulkerUtils {

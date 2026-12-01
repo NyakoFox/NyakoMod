@@ -4,14 +4,16 @@ import com.mojang.brigadier.Command;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import gay.nyako.nyakomod.utils.ChatPrefixes;
 import gay.nyako.nyakomod.struct.PlayerTeleportPayload;
-import static net.minecraft.server.command.CommandManager.literal;
-import java.util.HashMap;
+import gay.nyako.nyakomod.utils.ChatPrefixes;
 import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
+
+import java.util.HashMap;
+
+import static net.minecraft.server.command.CommandManager.literal;
 
 public final class BackCommand implements Command<ServerCommandSource> {
   public static HashMap<Integer, PlayerTeleportPayload> previousLocations = new HashMap<>();

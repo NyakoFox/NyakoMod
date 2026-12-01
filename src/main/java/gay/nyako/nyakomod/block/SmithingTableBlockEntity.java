@@ -7,12 +7,17 @@ import gay.nyako.nyakomod.access.SmithingScreenHandlerAccess;
 import io.wispforest.owo.util.ImplementedInventory;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.component.ComponentMap;
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.ContainerComponent;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.inventory.Inventories;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
+import net.minecraft.registry.RegistryEntryLookup;
+import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.screen.NamedScreenHandlerFactory;
 import net.minecraft.screen.ScreenHandler;
 import net.minecraft.screen.ScreenHandlerContext;
@@ -46,21 +51,41 @@ public class SmithingTableBlockEntity extends BlockEntity implements NamedScreen
     }
 
     @Override
-    public void readNbt(NbtCompound nbt) {
-        super.readNbt(nbt);
-        this.readInventoryNbt(nbt);
+    public void readNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registryLookup) {
+        super.readNbt(nbt, registryLookup);
+        this.readInventoryNbt(nbt, registryLookup);
     }
 
     @Override
-    protected void writeNbt(NbtCompound nbt) {
-        super.writeNbt(nbt);
-        Inventories.writeNbt(nbt, this.inventory, false);
+    protected void writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registryLookup) {
+        super.writeNbt(nbt, registryLookup);
+        Inventories.writeNbt(nbt, this.inventory, false, registryLookup);
     }
 
-    public void readInventoryNbt(NbtCompound nbt) {
+    @Override
+    protected void readComponents(ComponentsAccess components) {
+        super.readComponents(components);
+        ContainerComponent inventory = components.get(DataComponentTypes.CONTAINER);
+        if (inventory != null) {
+            inventory.copyTo(this.inventory);
+        }
+    }
+
+    @Override
+    protected void addComponents(ComponentMap.Builder componentMapBuilder) {
+        super.addComponents(componentMapBuilder);
+        componentMapBuilder.add(DataComponentTypes.CONTAINER, ContainerComponent.fromStacks(this.inventory));
+    }
+
+    @Override
+    public void removeFromCopiedStackNbt(NbtCompound nbt) {
+        nbt.remove("Items");
+    }
+
+    public void readInventoryNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registryLookup) {
         this.inventory = DefaultedList.ofSize(this.size(), ItemStack.EMPTY);
         if (nbt.contains("Items", NbtElement.LIST_TYPE)) {
-            Inventories.readNbt(nbt, this.inventory);
+            Inventories.readNbt(nbt, this.inventory, registryLookup);
         }
     }
 }

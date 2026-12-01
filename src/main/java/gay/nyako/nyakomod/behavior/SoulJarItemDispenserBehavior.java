@@ -3,9 +3,11 @@ package gay.nyako.nyakomod.behavior;
 import gay.nyako.nyakomod.item.SoulJarItem;
 import net.minecraft.block.DispenserBlock;
 import net.minecraft.block.dispenser.ItemDispenserBehavior;
+import net.minecraft.component.DataComponentTypes;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.ItemStack;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPointer;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
@@ -20,7 +22,7 @@ public class SoulJarItemDispenserBehavior extends ItemDispenserBehavior {
         Direction direction = pointer.state().get(DispenserBlock.FACING);
         BlockPos pos = pointer.pos();
         World world = pointer.world();
-        if (!stack.getOrCreateNbt().contains("entity")) {
+        if (!stack.contains(DataComponentTypes.ENTITY_DATA)) {
             BlockPos blockPos = pointer.pos().offset(direction);
             List<Entity> list = pointer.world().getEntitiesByClass(
                     Entity.class,
@@ -42,7 +44,6 @@ public class SoulJarItemDispenserBehavior extends ItemDispenserBehavior {
 
             return newStack;
         }
-        ((SoulJarItem) stack.getItem()).spawnEntity(pos, direction, world, stack);
-        return stack;
+        return ((SoulJarItem) stack.getItem()).dispense(world, stack, pos.offset(direction), direction != Direction.UP);
     }
 }

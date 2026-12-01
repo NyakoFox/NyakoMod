@@ -2,6 +2,7 @@ package gay.nyako.nyakomod.utils;
 
 import gay.nyako.nyakomod.NyakoNetworking;
 import gay.nyako.nyakomod.inventory.ShulkerBoxInventory;
+import gay.nyako.nyakomod.networking.InventoryRightClickPayload;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.inventory.EnderChestInventory;
@@ -50,9 +51,6 @@ public class InventoryUtils {
     }
 
     static void sendPacket(Slot slot) {
-        PacketByteBuf passedData = NyakoNetworking.getBuf();
-        var index = slot.id;
-        passedData.writeInt(index);
-        ClientPlayNetworking.send(NyakoNetworking.RIGHT_CLICK_INVENTORY, passedData);
+        ClientPlayNetworking.send(new InventoryRightClickPayload(slot.id));
     }
 }

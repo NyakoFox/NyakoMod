@@ -1,0 +1,32 @@
+{
+	"outcomes": [
+		{
+			"type": "nyakomod:item",
+			"item": "minecraft:splash_potion",
+			"count": 1,
+            "components": {
+                "minecraft:potion_contents": {
+                    "custom_color": 16697165,
+                    "custom_effects": [
+                        { "id": "instant_health", "duration": 20, "amplifier": 2 },
+                        { "id": "absorption", "duration": 200, "amplifier": 255 },
+                        { "id": "conduit_power", "duration": 200, "amplifier": 4 },
+                        { "id": "fire_resistance", "duration": 200, "amplifier": 1 },
+                        { "id": "health_boost", "duration": 200, "amplifier": 255 },
+                        { "id": "haste", "duration": 200, "amplifier": 2 },
+                        { "id": "hero_of_the_village", "duration": 200, "amplifier": 5 },
+                        { "id": "jump_boost", "duration": 200, "amplifier": 2 },
+                        { "id": "luck", "duration": 200, "amplifier": 2 },
+                        { "id": "regeneration", "duration": 200, "amplifier": 255 },
+                        { "id": "resistance", "duration": 200, "amplifier": 255 },
+                        { "id": "saturation", "duration": 200, "amplifier": 255 },
+                        { "id": "speed", "duration": 200, "amplifier": 4 },
+                        { "id": "strength", "duration": 200, "amplifier": 255 },
+                        { "id": "water_breathing", "duration": 200, "amplifier": 255 }
+                    ]
+                },
+                "minecraft:custom_name": "{\"text\":\"Splash Potion of Heaven\",\"italic\":false}"
+            }
+		}
+	]
+}

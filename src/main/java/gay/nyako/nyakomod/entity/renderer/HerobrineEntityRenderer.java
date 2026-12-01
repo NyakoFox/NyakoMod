@@ -3,15 +3,13 @@ package gay.nyako.nyakomod.entity.renderer;
 import gay.nyako.nyakomod.NyakoClientMod;
 import gay.nyako.nyakomod.NyakoMod;
 import gay.nyako.nyakomod.entity.HerobrineEntity;
-import net.minecraft.client.model.*;
+import net.minecraft.client.model.Dilation;
+import net.minecraft.client.model.TexturedModelData;
 import net.minecraft.client.render.entity.BipedEntityRenderer;
 import net.minecraft.client.render.entity.EntityRendererFactory;
 import net.minecraft.client.render.entity.feature.ArmorFeatureRenderer;
 import net.minecraft.client.render.entity.model.BipedEntityModel;
 import net.minecraft.client.render.entity.model.EntityModelLayer;
-import net.minecraft.client.render.entity.model.EntityModelPartNames;
-import net.minecraft.client.render.entity.model.ZombieEntityModel;
-import net.minecraft.client.render.model.BakedModelManager;
 import net.minecraft.util.Identifier;
 
 public class HerobrineEntityRenderer<T extends HerobrineEntity, M extends BipedEntityModel<T>>

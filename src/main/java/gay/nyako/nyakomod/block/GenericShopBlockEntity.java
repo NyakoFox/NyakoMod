@@ -3,15 +3,18 @@ package gay.nyako.nyakomod.block;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import gay.nyako.nyakomod.NyakoEntities;
+import gay.nyako.nyakomod.NyakoComponents;
+import gay.nyako.nyakomod.block.codecs.GenericShopBlockData;
 import gay.nyako.nyakomod.screens.CunkShopScreenHandler;
 import gay.nyako.nyakomod.screens.ShopEntries;
 import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.component.ComponentMap;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.network.PacketByteBuf;
+import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.screen.ScreenHandler;
 import net.minecraft.screen.ScreenHandlerContext;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -19,8 +22,6 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import org.jetbrains.annotations.NotNull;
-
-import java.nio.charset.StandardCharsets;
 
 public class GenericShopBlockEntity extends BlockEntity implements ExtendedScreenHandlerFactory {
     private Identifier shopId;
@@ -31,8 +32,8 @@ public class GenericShopBlockEntity extends BlockEntity implements ExtendedScree
     }
 
     @Override
-    public void readNbt(NbtCompound nbt) {
-        super.readNbt(nbt);
+    public void readNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup lookup) {
+        super.readNbt(nbt, lookup);
         this.shopId = Identifier.tryParse(nbt.getString("shop_id"));
         if (this.shopId == null) {
             this.shopId = Identifier.of("nyakomod", "main");
@@ -40,14 +41,28 @@ public class GenericShopBlockEntity extends BlockEntity implements ExtendedScree
     }
 
     @Override
-    public void writeNbt(NbtCompound nbt) {
-        super.writeNbt(nbt);
+    public void writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup lookup) {
+        super.writeNbt(nbt, lookup);
         nbt.putString("shop_id", this.shopId.toString());
     }
 
     @Override
-    public void writeScreenOpeningData(ServerPlayerEntity player, PacketByteBuf buf) {
-        buf.writeIdentifier(shopId);
+    protected void readComponents(ComponentsAccess components) {
+        super.readComponents(components);
+        Identifier id = components.get(NyakoComponents.SHOP_ID);
+        if (id != null) {
+            this.shopId = id;
+        }
+    }
+
+    @Override
+    protected void addComponents(ComponentMap.Builder componentMapBuilder) {
+        super.addComponents(componentMapBuilder);
+        componentMapBuilder.add(NyakoComponents.SHOP_ID, this.shopId);
+    }
+
+    @Override
+    public Object getScreenOpeningData(ServerPlayerEntity player) {
         JsonObject shopJson = ShopEntries.savedJson.get(shopId);
 
         if (shopJson == null) {
@@ -57,9 +72,8 @@ public class GenericShopBlockEntity extends BlockEntity implements ExtendedScree
         }
 
         var string = shopJson.toString();
-        var length = string.getBytes(StandardCharsets.UTF_8).length;
-        buf.writeInt(length);
-        buf.writeString(string, length);
+
+        return new GenericShopBlockData(shopId, string);
     }
 
     @Override

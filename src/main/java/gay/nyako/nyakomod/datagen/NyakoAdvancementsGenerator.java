@@ -21,7 +21,7 @@ public class NyakoAdvancementsGenerator implements Consumer<Consumer<Advancement
         AdvancementEntry parentAdvancement = Advancement.Builder.create()
                 .display(NyakoItems.EMERALD_COIN, Text.literal("Cunkin' it up"),
                         Text.translatable("Get your first coin"),
-                        new Identifier("textures/gui/advancements/backgrounds/husbandry.png"),
+                        Identifier.of("textures/gui/advancements/backgrounds/husbandry.png"),
                         AdvancementFrame.TASK,
                         true,
                         true,

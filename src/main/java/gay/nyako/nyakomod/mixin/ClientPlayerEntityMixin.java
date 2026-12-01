@@ -28,11 +28,6 @@ public class ClientPlayerEntityMixin extends AbstractClientPlayerEntity implemen
         super(world, profile);
     }
 
-    @Override
-    public Packet<ClientPlayPacketListener> createSpawnPacket() {
-        return null;
-    }
-
     @Inject(method = "tickRiding()V", at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/vehicle/BoatEntity;setInputs(ZZZZ)V", shift = At.Shift.AFTER))
     private void nyakomod$tickRiding(CallbackInfo ci) {
         ((BoatEntityAccess) this.getVehicle()).setPressingJump(input.jumping);

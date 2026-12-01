@@ -1,0 +1,8 @@
+{
+  "sound_event": "nyakomod:music_disc.skibidi",
+  "description": {
+    "translate": "jukebox_song.nyakomod.music_disc_skibidi"
+  },
+  "length_in_seconds": 61,
+  "comparator_output": 8
+}

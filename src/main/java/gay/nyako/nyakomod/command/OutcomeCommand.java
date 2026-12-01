@@ -1,11 +1,11 @@
 package gay.nyako.nyakomod.command;
 
 import com.mojang.brigadier.CommandDispatcher;
-import gay.nyako.nyakomod.utils.ChatPrefixes;
 import gay.nyako.nyakomod.CunkShop;
 import gay.nyako.nyakomod.data.CondensedMatterOutcomes;
 import gay.nyako.nyakomod.outcomes.OutcomeContext;
 import gay.nyako.nyakomod.screens.ShopEntries;
+import gay.nyako.nyakomod.utils.ChatPrefixes;
 import net.minecraft.command.argument.IdentifierArgumentType;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.server.command.CommandManager;
@@ -36,7 +36,7 @@ public final class OutcomeCommand {
                         return 1;
                     }
 
-                    outcome.apply(new OutcomeContext(player, world, player.getBlockPos()));
+                    outcome.apply(new OutcomeContext(player, world, player.getBlockPos(), player.getRegistryManager()));
                     return 0;
                 }))
                 .executes(context -> {

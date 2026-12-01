@@ -116,10 +116,10 @@
             }
         ]
     },
-    "music_disc.weezed": {
+    "music_disc.say_it_aint_so": {
         "sounds": [
             {
-                "name": "nyakomod:music_disc/weezed",
+                "name": "nyakomod:music_disc/say_it_aint_so",
                 "stream": true
             }
         ]

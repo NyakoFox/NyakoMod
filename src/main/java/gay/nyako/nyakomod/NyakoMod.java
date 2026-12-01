@@ -7,54 +7,46 @@ import gay.nyako.nyakomod.behavior.NetherPortalStructureItemDispenserBehavior;
 import gay.nyako.nyakomod.behavior.SoulJarItemDispenserBehavior;
 import gay.nyako.nyakomod.block.SingleCoinBlock;
 import gay.nyako.nyakomod.command.*;
-import gay.nyako.nyakomod.enchantment.CunkCurseEnchantment;
+import gay.nyako.nyakomod.enchantment.NyakoEnchantmentEffectComponentTypes;
 import gay.nyako.nyakomod.entity.*;
-import gay.nyako.nyakomod.item.*;
 import gay.nyako.nyakomod.mixin.ScoreboardCriterionMixin;
-import gay.nyako.nyakomod.utils.ChatPrefixes;
-import gay.nyako.nyakomod.utils.ChatUtils;
-import gay.nyako.nyakomod.utils.CunkCoinUtils;
-import io.github.tropheusj.milk.Milk;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.item.v1.EnchantmentEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.fabricmc.fabric.api.registry.StrippableBlockRegistry;
 import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
 import net.minecraft.advancement.criterion.Criteria;
-import net.minecraft.block.*;
+import net.minecraft.block.DispenserBlock;
 import net.minecraft.block.dispenser.ItemDispenserBehavior;
 import net.minecraft.block.dispenser.ProjectileDispenserBehavior;
 import net.minecraft.enchantment.Enchantment;
+import net.minecraft.enchantment.EnchantmentLevelBasedValue;
+import net.minecraft.enchantment.Enchantments;
+import net.minecraft.enchantment.effect.value.AddEnchantmentEffect;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.boss.WitherEntity;
 import net.minecraft.entity.damage.DamageType;
-import net.minecraft.entity.data.TrackedDataHandler;
-import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.entity.mob.CreeperEntity;
 import net.minecraft.entity.mob.ZombieEntity;
 import net.minecraft.entity.projectile.ProjectileEntity;
-import net.minecraft.item.*;
-import net.minecraft.network.PacketByteBuf;
-import net.minecraft.registry.Registries;
+import net.minecraft.item.ItemStack;
+import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
-import net.minecraft.registry.tag.BiomeTags;
 import net.minecraft.resource.ResourceType;
 import net.minecraft.scoreboard.ScoreboardCriterion;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.state.property.IntProperty;
 import net.minecraft.util.Identifier;
-import net.minecraft.registry.Registry;
-import net.minecraft.registry.RegistryKey;
 import net.minecraft.util.Util;
 import net.minecraft.util.math.BlockPointer;
-import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Position;
 import net.minecraft.world.World;
@@ -68,7 +60,7 @@ public class NyakoMod implements ModInitializer {
     public static final String MOD_ID = "nyakomod";
 
     public static Identifier id(String path) {
-        return new Identifier(MOD_ID, path);
+        return Identifier.of(MOD_ID, path);
     }
 
     public static final Logger LOGGER = LogManager.getLogger(MOD_ID);
@@ -77,15 +69,13 @@ public class NyakoMod implements ModInitializer {
 
     public static final IntProperty COINS_PROPERTY = IntProperty.of("coins", 1, SingleCoinBlock.MAX_COINS);
     public static SlimeSkyManager SLIME_SKY_MANAGER;
-    public static final ArmorMaterial DRIP_ARMOR_MATERIAL = new DripArmorMaterial();
-    public static final ArmorMaterial JEAN_ARMOR_MATERIAL = new JeanArmorMaterial();
     public static final ScoreboardCriterion COIN_CRITERIA = ScoreboardCriterionMixin.create("nyakomod:coins");
     public static final ScoreboardCriterion TIMES_MILKED_CRITERIA = ScoreboardCriterionMixin.create("nyakomod:times_milked");
     public static final ScoreboardCriterion PLAYERS_MILKED_CRITERIA = ScoreboardCriterionMixin.create("nyakomod:players_milked");
     public static final ScoreboardCriterion PLAYER_MILK_CONSUMED_CRITERIA = ScoreboardCriterionMixin.create("nyakomod:player_milk_consumed");
     public static final ScoreboardCriterion MILK_CONSUMED_CRITERIA = ScoreboardCriterionMixin.create("nyakomod:milk_consumed");
 
-    public static Enchantment CUNKLESS_CURSE_ENCHANTMENT = Registry.register(Registries.ENCHANTMENT, id("cunkless_curse"), new CunkCurseEnchantment());
+    public static final RegistryKey<Enchantment> CUNKLESS_CURSE_ENCHANTMENT = RegistryKey.of(RegistryKeys.ENCHANTMENT, id("cunkless_curse"));
 
     public static RegistryKey<World> ECHOLANDS_KEY = RegistryKey.of(RegistryKeys.WORLD, id("echolands"));
     public static RegistryKey<DimensionType> ECHOLANDS_TYPE = RegistryKey.of(RegistryKeys.DIMENSION_TYPE, id("echolands"));
@@ -98,25 +88,17 @@ public class NyakoMod implements ModInitializer {
     public static final RegistryKey<ConfiguredFeature<?, ?>> BOMB_MOSS_PATCH = RegistryKey.of(RegistryKeys.CONFIGURED_FEATURE, id("bomb_moss_patch"));
     public static final RegistryKey<ConfiguredFeature<?, ?>> BOMB_MOSS_PATCH_CEILING = RegistryKey.of(RegistryKeys.CONFIGURED_FEATURE, id("bomb_moss_patch_ceiling"));
 
-    //@Environment(EnvType.SERVER)
-    public static CachedResourcePack CACHED_RESOURCE_PACK = new CachedResourcePack();
-
-    //@Environment(EnvType.SERVER)
-    public static ModelManager MODEL_MANAGER = new ModelManager();
-
     @Override
     public void onInitialize() {
-        Milk.enableMilkFluid();
-        //Milk.enableCauldron();
-        Milk.enableMilkPlacing();
-        Milk.finiteMilkFluid();
-        Milk.enableAllMilkBottles();
 
-        ResourceManagerHelper.get(ResourceType.SERVER_DATA).registerReloadListener(new ShopDataResourceReloadListener());
+        ResourceManagerHelper.get(ResourceType.SERVER_DATA).registerReloadListener(NyakoMod.id("shop"), ShopDataResourceReloadListener::new);
         ResourceManagerHelper.get(ResourceType.SERVER_DATA).registerReloadListener(new CoinDataResourceReloadListener());
-        ResourceManagerHelper.get(ResourceType.SERVER_DATA).registerReloadListener(new CondensedMatterBlockResourceReloadListener());
+        ResourceManagerHelper.get(ResourceType.SERVER_DATA).registerReloadListener(NyakoMod.id("condensed_matter_block_outcome"), CondensedMatterBlockResourceReloadListener::new);
 
-        NyakoNetworking.registerGlobalReceivers();
+        NyakoJukeboxSongs.register();
+        NyakoEnchantmentEffectComponentTypes.register();
+        NyakoComponents.register();
+        NyakoArmorMaterials.register();
         NyakoLoot.register();
         NyakoGacha.register();
         InstrumentRegistry.register();
@@ -128,6 +110,9 @@ public class NyakoMod implements ModInitializer {
         NyakoFeatures.register();
         NyakoRecipeSerializers.register();
         NyakoRecipeTypes.register();
+
+        NyakoNetworking.registerPayloads();
+        NyakoNetworking.registerServerReceivers();
 
         StrippableBlockRegistry.register(NyakoBlocks.ECHO_SPINE, NyakoBlocks.STRIPPED_ECHO_SPINE);
         StrippableBlockRegistry.register(NyakoBlocks.ECHO_SPUR, NyakoBlocks.STRIPPED_ECHO_SPUR);
@@ -142,40 +127,11 @@ public class NyakoMod implements ModInitializer {
         DispenserBlock.registerBehavior(NyakoItems.HUNGRY_BAG_OF_COINS, new CoinBagItemDispenserBehavior());
         DispenserBlock.registerBehavior(NyakoItems.NETHER_PORTAL_STRUCTURE, new NetherPortalStructureItemDispenserBehavior());
 
-        DispenserBlock.registerBehavior(NyakoItems.BOMB, new ProjectileDispenserBehavior() {
-            @Override
-            protected ProjectileEntity createProjectile(World world, Position position, ItemStack stack) {
-                return Util.make(new BombEntity(world, position.getX(), position.getY(), position.getZ()), entity -> entity.setItem(stack));
-            }
-        });
-
-        DispenserBlock.registerBehavior(NyakoItems.BOBM, new ProjectileDispenserBehavior() {
-            @Override
-            protected ProjectileEntity createProjectile(World world, Position position, ItemStack stack) {
-                return Util.make(new BobmEntity(world, position.getX(), position.getY(), position.getZ()), entity -> entity.setItem(stack));
-            }
-        });
-
-        DispenserBlock.registerBehavior(NyakoItems.SAFETY_BOMB, new ProjectileDispenserBehavior() {
-            @Override
-            protected ProjectileEntity createProjectile(World world, Position position, ItemStack stack) {
-                return Util.make(new SafetyBombEntity(world, position.getX(), position.getY(), position.getZ()), entity -> entity.setItem(stack));
-            }
-        });
-
-        DispenserBlock.registerBehavior(NyakoItems.GRENADE, new ProjectileDispenserBehavior() {
-            @Override
-            protected ProjectileEntity createProjectile(World world, Position position, ItemStack stack) {
-                return Util.make(new GrenadeEntity(world, position.getX(), position.getY(), position.getZ()), entity -> entity.setItem(stack));
-            }
-        });
-
-        DispenserBlock.registerBehavior(NyakoItems.MOSS_BOMB, new ProjectileDispenserBehavior() {
-            @Override
-            protected ProjectileEntity createProjectile(World world, Position position, ItemStack stack) {
-                return Util.make(new MossBombEntity(world, position.getX(), position.getY(), position.getZ()), entity -> entity.setItem(stack));
-            }
-        });
+        DispenserBlock.registerBehavior(NyakoItems.BOMB, new ProjectileDispenserBehavior(NyakoItems.BOMB));
+        DispenserBlock.registerBehavior(NyakoItems.BOBM, new ProjectileDispenserBehavior(NyakoItems.BOBM));
+        DispenserBlock.registerBehavior(NyakoItems.SAFETY_BOMB, new ProjectileDispenserBehavior(NyakoItems.SAFETY_BOMB));
+        DispenserBlock.registerBehavior(NyakoItems.GRENADE, new ProjectileDispenserBehavior(NyakoItems.GRENADE));
+        DispenserBlock.registerBehavior(NyakoItems.MOSS_BOMB, new ProjectileDispenserBehavior(NyakoItems.MOSS_BOMB));
 
         DispenserBlock.registerBehavior(NyakoItems.WITHER, new ItemDispenserBehavior() {
             @Override
@@ -259,7 +215,6 @@ public class NyakoMod implements ModInitializer {
         registerCommands();
 
         ServerPlayConnectionEvents.JOIN.register(((handler, sender, server) -> {
-            CachedResourcePack.setPlayerResourcePack(handler.player);
             ((ServerPlayerEntityAccess)handler.player).setSafeMode(true);
 
             // Pool of strings:
@@ -387,8 +342,7 @@ public class NyakoMod implements ModInitializer {
                             if (stack.getItem() == NyakoItems.FOAM_ZOMBIE) {
                                 // Change the item to a grown foam zombie
                                 ItemStack newStack = new ItemStack(NyakoItems.GROWN_FOAM_ZOMBIE);
-                                newStack.setCount(stack.getCount());
-                                newStack.setNbt(stack.getNbt());
+                                newStack.applyComponentsFrom(stack.getComponents());
                                 entity.setStack(newStack);
                             }
                         }
@@ -402,6 +356,34 @@ public class NyakoMod implements ModInitializer {
                 }
             }
         });
+
+        EnchantmentEvents.MODIFY.register((key, builder, source) -> {
+            // Check that it's a built-in/vanilla enchantment and matches Sharpness
+            if (source.isBuiltin() && key.equals(Enchantments.LOOTING)) {
+                builder.addEffect(
+                        NyakoEnchantmentEffectComponentTypes.COIN_DROP_MODIFIER,
+                        new AddEnchantmentEffect(
+                                new EnchantmentLevelBasedValue.Linear(0.1f, 0.1f)
+                        )
+                );
+            }
+            if (source.isBuiltin() && key.equals(Enchantments.FIRE_ASPECT)) {
+                builder.addEffect(
+                        NyakoEnchantmentEffectComponentTypes.COIN_DROP_MODIFIER,
+                        new AddEnchantmentEffect(
+                                new EnchantmentLevelBasedValue.Linear(0.02f, 0.02f)
+                        )
+                );
+            }
+            if (source.isBuiltin() && key.equals(Enchantments.FLAME)) {
+                builder.addEffect(
+                        NyakoEnchantmentEffectComponentTypes.COIN_DROP_MODIFIER,
+                        new AddEnchantmentEffect(
+                                new EnchantmentLevelBasedValue.Linear(0.02f, 0.02f)
+                        )
+                );
+            }
+        });
     }
 
     public static void registerCommands() {
@@ -409,13 +391,11 @@ public class NyakoMod implements ModInitializer {
             BackCommand.register(dispatcher);
             XpCommand.register(dispatcher);
             FakeCountCommand.register(dispatcher);
-            PackCommand.register(dispatcher);
             SmiteCommand.register(dispatcher);
             SlimeDebugCommand.register(dispatcher);
             OutcomeCommand.register(dispatcher);
             ShopCommand.register(dispatcher);
             AFKCommand.register(dispatcher);
-            DumpNbtCommand.register(dispatcher);
             HelpCommand.register(dispatcher);
             IconsCommand.register(dispatcher);
         });

@@ -15,7 +15,7 @@ public class NyakoDatagen implements DataGeneratorEntrypoint {
         FabricDataGenerator.Pack pack = fabricDataGenerator.createPack();
         pack.addProvider(NyakoModelGenerator::new);
         pack.addProvider(NyakoBlockLootTableProvider::new);
-        pack.addProvider((DataProvider.Factory<DataProvider>) NyakoLootTableProvider::new);
+        pack.addProvider(NyakoLootTableProvider::new);
         pack.addProvider(NyakoAdvancementProvider::new);
         pack.addProvider(NyakoRecipeProvider::new);
         pack.addProvider(NyakoTagProvider::new);

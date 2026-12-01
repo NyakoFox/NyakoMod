@@ -1,14 +1,12 @@
 package gay.nyako.nyakomod.mixin;
 
-import gay.nyako.nyakomod.NyakoItems;
+import gay.nyako.nyakomod.NyakoComponents;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import net.minecraft.client.render.item.ItemModels;
 import net.minecraft.client.render.model.BakedModel;
 import net.minecraft.client.render.model.BakedModelManager;
 import net.minecraft.client.util.ModelIdentifier;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.util.Identifier;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -33,6 +31,8 @@ public abstract class ItemModelsMixin {
 
     @Inject(at = @At("HEAD"), method = "getModel(Lnet/minecraft/item/ItemStack;)Lnet/minecraft/client/render/model/BakedModel;", cancellable=true)
     public void getModel(ItemStack stack, CallbackInfoReturnable<BakedModel> cir) {
+        // TODO: Not sure why this doesn't just use the item model API
+        /*
         var nbt = stack.getNbt();
         if (stack.isOf(NyakoItems.DEV_NULL)) {
             if (nbt != null && nbt.contains("stored_item")) {
@@ -47,13 +47,12 @@ public abstract class ItemModelsMixin {
                 }
             }
         }
+        */
 
-        if (nbt != null) {
-            if (nbt.contains("modelId")) {
-                var modelId = nbt.getString("modelId");
-                var identifier = new ModelIdentifier(new Identifier(modelId), "inventory");
-                cir.setReturnValue(getBakedModel(identifier));
-            }
+        if (stack.contains(NyakoComponents.CUSTOM_MODEL))
+        {
+            var identifier = new ModelIdentifier(stack.get(NyakoComponents.CUSTOM_MODEL), "inventory");
+            cir.setReturnValue(getBakedModel(identifier));
         }
     }
 
@@ -64,7 +63,7 @@ public abstract class ItemModelsMixin {
         }
 
         for (Map.Entry entry : this.modelIds.entrySet()) {
-            if (((ModelIdentifier)entry.getValue()).compareTo(identifier) == 0) {
+            if ((entry.getValue()).equals(identifier)) {
                 return this.models.get((Integer)entry.getKey());
             }
         }

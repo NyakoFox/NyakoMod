@@ -3,7 +3,9 @@ package gay.nyako.nyakomod.entity;
 import gay.nyako.nyakomod.NyakoEntities;
 import gay.nyako.nyakomod.NyakoItems;
 import gay.nyako.nyakomod.NyakoSoundEvents;
+import gay.nyako.nyakomod.utils.NetherPortalUtils;
 import gay.nyako.nyakomod.utils.NyakoUtils;
+import net.minecraft.entity.*;
 import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
@@ -11,6 +13,7 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.projectile.ProjectileEntity;
 import net.minecraft.entity.projectile.ProjectileUtil;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.packet.s2c.play.GameStateChangeS2CPacket;
 import net.minecraft.particle.ParticleTypes;
@@ -23,27 +26,21 @@ import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.hit.EntityHitResult;
 import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.TeleportTarget;
 import net.minecraft.world.World;
-import net.minecraft.world.explosion.Explosion;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.OptionalInt;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.FlyingItemEntity;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.MovementType;
 
 
 public class NetherPortalProjectileEntity extends ProjectileEntity implements FlyingItemEntity {
-    private static final TrackedData<ItemStack> ITEM = DataTracker.registerData(NetherPortalProjectileEntity.class, TrackedDataHandlerRegistry.ITEM_STACK);
     private static final TrackedData<OptionalInt> SHOOTER_ENTITY_ID = DataTracker.registerData(NetherPortalProjectileEntity.class, TrackedDataHandlerRegistry.OPTIONAL_INT);
     private int life;
     private int lifeTime;
     @Nullable
     private LivingEntity shooter;
 
-    public NetherPortalProjectileEntity(EntityType<? extends NetherPortalProjectileEntity> entityType, World world) {
+    public NetherPortalProjectileEntity(EntityType<? extends ProjectileEntity> entityType, World world) {
         super(entityType, world);
     }
 
@@ -51,9 +48,6 @@ public class NetherPortalProjectileEntity extends ProjectileEntity implements Fl
         super(NyakoEntities.NETHER_PORTAL, world);
         this.life = 0;
         this.setPosition(x, y, z);
-        if (!stack.isEmpty() && stack.hasNbt()) {
-            this.dataTracker.set(ITEM, stack.copy());
-        }
         this.setVelocity(this.random.nextTriangular(0.0, 0.002297), 0.05, this.random.nextTriangular(0.0, 0.002297));
         this.lifeTime = 30;
     }
@@ -68,12 +62,6 @@ public class NetherPortalProjectileEntity extends ProjectileEntity implements Fl
     }
 
     @Override
-    protected void initDataTracker() {
-        this.dataTracker.startTracking(ITEM, ItemStack.EMPTY);
-        this.dataTracker.startTracking(SHOOTER_ENTITY_ID, OptionalInt.empty());
-    }
-
-    @Override
     public boolean shouldRender(double distance) {
         return distance < 4096.0 && !this.wasShotByEntity();
     }
@@ -81,6 +69,11 @@ public class NetherPortalProjectileEntity extends ProjectileEntity implements Fl
     @Override
     public boolean shouldRender(double cameraX, double cameraY, double cameraZ) {
         return super.shouldRender(cameraX, cameraY, cameraZ) && !this.wasShotByEntity();
+    }
+
+    @Override
+    protected void initDataTracker(DataTracker.Builder builder) {
+        builder.add(SHOOTER_ENTITY_ID, OptionalInt.empty());
     }
 
     @Override
@@ -160,6 +153,7 @@ public class NetherPortalProjectileEntity extends ProjectileEntity implements Fl
             return;
         }
 
+        /*
         ServerWorld serverWorld2 = minecraftServer.getWorld(getWorld().getRegistryKey() == World.NETHER ? World.OVERWORLD : World.NETHER);
         entity.dismountVehicle();
         if (serverWorld2 != null && minecraftServer.isNetherAllowed()) {
@@ -168,6 +162,19 @@ public class NetherPortalProjectileEntity extends ProjectileEntity implements Fl
             entity.resetPortalCooldown();
             entity.moveToWorld(serverWorld2);
             getWorld().getProfiler().pop();
+        }
+        */
+        ServerWorld serverWorld = (ServerWorld)getWorld();
+
+        TeleportTarget teleportTarget = NetherPortalUtils.createTeleportTarget(serverWorld, livingEntity, livingEntity.getBlockPos());
+
+        if (teleportTarget != null) {
+            ServerWorld serverWorld2 = teleportTarget.world();
+            if (serverWorld.getServer().isWorldAllowed(serverWorld2)
+                    && (serverWorld2.getRegistryKey() == serverWorld.getRegistryKey() || livingEntity.canTeleportBetween(serverWorld, serverWorld2))) {
+                livingEntity.resetPortalCooldown();
+                livingEntity.teleportTo(teleportTarget);
+            }
         }
 
         this.remove(RemovalReason.DISCARDED);
@@ -195,10 +202,6 @@ public class NetherPortalProjectileEntity extends ProjectileEntity implements Fl
         super.writeCustomDataToNbt(nbt);
         nbt.putInt("Life", this.life);
         nbt.putInt("LifeTime", this.lifeTime);
-        ItemStack itemStack = this.dataTracker.get(ITEM);
-        if (!itemStack.isEmpty()) {
-            nbt.put("PortalItem", itemStack.writeNbt(new NbtCompound()));
-        }
     }
 
     @Override
@@ -206,16 +209,15 @@ public class NetherPortalProjectileEntity extends ProjectileEntity implements Fl
         super.readCustomDataFromNbt(nbt);
         this.life = nbt.getInt("Life");
         this.lifeTime = nbt.getInt("LifeTime");
-        ItemStack itemStack = ItemStack.fromNbt(nbt.getCompound("PortalItem"));
-        if (!itemStack.isEmpty()) {
-            this.dataTracker.set(ITEM, itemStack);
-        }
     }
 
     @Override
     public ItemStack getStack() {
-        ItemStack itemStack = this.dataTracker.get(ITEM);
-        return itemStack.isEmpty() ? new ItemStack(NyakoItems.NETHER_PORTAL_STRUCTURE) : itemStack;
+        return getDefaultStack();
+    }
+
+    private static ItemStack getDefaultStack() {
+        return new ItemStack(NyakoItems.NETHER_PORTAL_STRUCTURE);
     }
 
     @Override

@@ -1,12 +1,14 @@
 package gay.nyako.nyakomod;
 
 import gay.nyako.nyakomod.access.ClientPlayerEntityAccess;
-import gay.nyako.nyakomod.entity.renderer.*;
 import gay.nyako.nyakomod.entity.model.PetDragonModel;
+import gay.nyako.nyakomod.entity.renderer.*;
 import gay.nyako.nyakomod.item.MagnetItem;
+import gay.nyako.nyakomod.networking.KillBindPayload;
 import gay.nyako.nyakomod.screens.*;
 import gay.nyako.nyakomod.utils.NyakoUtils;
 import gay.nyako.nyakomod.worldgen.EchoLandsDimensionEffects;
+import gay.nyako.stickers.StickerNetworking;
 import io.netty.buffer.Unpooled;
 import it.unimi.dsi.fastutil.io.FastByteArrayInputStream;
 import it.unimi.dsi.fastutil.io.FastByteArrayOutputStream;
@@ -19,17 +21,18 @@ import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallba
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.client.particle.v1.ParticleFactoryRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
-import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.fabricmc.fabric.api.object.builder.v1.client.model.FabricModelPredicateProviderRegistry;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.color.world.BiomeColors;
-import net.minecraft.client.color.world.GrassColors;
 import net.minecraft.client.gui.screen.ingame.HandledScreens;
+import net.minecraft.client.item.ModelPredicateProviderRegistry;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.render.DimensionEffects;
+import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.block.entity.BlockEntityRendererFactories;
 import net.minecraft.client.render.block.entity.HangingSignBlockEntityRenderer;
 import net.minecraft.client.render.block.entity.SignBlockEntityRenderer;
@@ -37,13 +40,14 @@ import net.minecraft.client.render.entity.FlyingItemEntityRenderer;
 import net.minecraft.client.render.entity.model.EntityModelLayer;
 import net.minecraft.client.texture.NativeImage;
 import net.minecraft.client.texture.NativeImageBackedTexture;
-import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.util.InputUtil;
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.ChargedProjectilesComponent;
 import net.minecraft.item.CrossbowItem;
 import net.minecraft.item.Items;
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.PacketByteBuf;
 import net.minecraft.util.Identifier;
+import net.minecraft.world.biome.GrassColors;
 import org.lwjgl.glfw.GLFW;
 
 import javax.imageio.ImageIO;
@@ -51,9 +55,8 @@ import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.net.URL;
 import java.net.URLConnection;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class NyakoClientMod implements ClientModInitializer {
 	public static final EntityModelLayer MODEL_DRAGON_LAYER = new EntityModelLayer(NyakoMod.id("dragon"), "main");
@@ -68,6 +71,8 @@ public class NyakoClientMod implements ClientModInitializer {
 	@Environment(EnvType.CLIENT)
 	@Override
 	public void onInitializeClient() {
+		NyakoNetworking.registerReceiversClient();
+
 		EntityRendererRegistry.register(NyakoEntities.PET_SPRITE, PetSpriteRenderer::new);
 
 		KeyBinding killBinding = KeyBindingHelper.registerKeyBinding(new KeyBinding(
@@ -79,15 +84,9 @@ public class NyakoClientMod implements ClientModInitializer {
 
 		ClientTickEvents.END_CLIENT_TICK.register(client -> {
 			if (killBinding.wasPressed()) {
-				PacketByteBuf passedData = new PacketByteBuf(Unpooled.buffer());
-				ClientPlayNetworking.send(NyakoNetworking.KILL_PLAYER, passedData);
+				ClientPlayNetworking.send(KillBindPayload.INSTANCE);
 			}
 		});
-
-		ClientPlayNetworking.registerGlobalReceiver(NyakoNetworking.PLAYER_SMITE,
-				(client, handler, buffer, sender) -> client.execute(() -> {
-					client.player.addVelocity(0D, 5D, 0D);
-				}));
 
 		EntityRendererRegistry.register(NyakoEntities.TICKER, TickerEntityRenderer::new);
 		EntityRendererRegistry.register(NyakoEntities.PET_DRAGON, PetDragonRenderer::new);
@@ -119,20 +118,31 @@ public class NyakoClientMod implements ClientModInitializer {
 		EntityRendererRegistry.register(NyakoEntities.MOSS_BOMB, FlyingItemEntityRenderer::new);
 		EntityRendererRegistry.register(NyakoEntities.BOBM, FlyingItemEntityRenderer::new);
 
-		FabricModelPredicateProviderRegistry.register(NyakoMod.id("has_entity"), (stack, world, entity, i) ->
-                stack.getOrCreateNbt().contains("entity") ? 1 : 0);
+		ModelPredicateProviderRegistry.register(NyakoMod.id("has_entity"), (stack, world, entity, i) ->
+                stack.contains(DataComponentTypes.ENTITY_DATA) ? 1 : 0);
 
-		FabricModelPredicateProviderRegistry.register(NyakoMod.id("is_broken"), (stack, world, entity, i) ->
+		ModelPredicateProviderRegistry.register(NyakoMod.id("is_broken"), (stack, world, entity, i) ->
                 MagnetItem.isUsable(stack) ? 0 : 1);
 
-		FabricModelPredicateProviderRegistry.register(NyakoMod.id("has_blueprint"), (stack, world, entity, i) ->
-                stack.getOrCreateNbt().contains("blueprint") ? 1 : 0);
+		ModelPredicateProviderRegistry.register(NyakoMod.id("has_blueprint"), (stack, world, entity, i) ->
+				(stack.contains(NyakoComponents.BLUEPRINT_CUSTOM_NAME) || stack.contains(NyakoComponents.BLUEPRINT_LORE) || stack.contains(NyakoComponents.BLUEPRINT_CUSTOM_MODEL)) ? 1 : 0);
 
-		FabricModelPredicateProviderRegistry.register(Items.CROSSBOW, new Identifier("portal"), (stack, world, entity, seed) -> entity != null && CrossbowItem.isCharged(stack) && CrossbowItem.hasProjectile(stack, NyakoItems.NETHER_PORTAL_STRUCTURE) ? 1.0f : 0.0f);
-		FabricModelPredicateProviderRegistry.register(NyakoItems.ENCUMBERING_STONE, NyakoMod.id("locked"), (stack, world, entity, seed) -> stack.getOrCreateNbt().contains("locked") && stack.getNbt().getBoolean("locked") ? 0 : 1);
+		ModelPredicateProviderRegistry.register(Items.CROSSBOW, Identifier.of("portal"), (stack, world, entity, seed) -> {
+			ChargedProjectilesComponent projectiles =
+					stack.get(DataComponentTypes.CHARGED_PROJECTILES);
 
-		FabricModelPredicateProviderRegistry.register(NyakoMod.id("variation"), (stack, world, entity, i) ->
-                stack.getOrCreateNbt().contains("variation") ? (float) stack.getOrCreateNbt().getInt("variation") / 100f : 0f);
+			boolean contains = projectiles != null &&
+					projectiles.getProjectiles().stream()
+							.anyMatch(projectile -> projectile.isOf(NyakoItems.NETHER_PORTAL_STRUCTURE));
+
+			return (entity != null && CrossbowItem.isCharged(stack) && contains) ? 1.0f : 0.0f;
+		});
+
+		ModelPredicateProviderRegistry.register(NyakoItems.ENCUMBERING_STONE, NyakoMod.id("locked"), (stack, world, entity, seed) ->
+				stack.getOrDefault(NyakoComponents.ENCUMBERING_STONE_LOCKED, true) ? 0 : 1);
+
+		ModelPredicateProviderRegistry.register(NyakoMod.id("variation"), (stack, world, entity, i) ->
+                stack.getOrDefault(NyakoComponents.DRAGON_VARIATION, 0) / 100f);
 
 		HandledScreens.register(NyakoScreenHandlers.FLETCHING_TABLE, FletchingTableScreen::new);
 		HandledScreens.register(NyakoScreenHandlers.CUNK_SHOP_SCREEN_HANDLER_TYPE, CunkShopHandledScreen::new);
@@ -172,14 +182,6 @@ public class NyakoClientMod implements ClientModInitializer {
 		BlockRenderLayerMap.INSTANCE.putBlock(NyakoBlocks.POTTED_ECHO_SAPLING, RenderLayer.getCutout());
 		BlockRenderLayerMap.INSTANCE.putBlock(NyakoBlocks.POTTED_BENTHIC_SAPLING, RenderLayer.getCutout());
 
-		ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> {
-			dispatcher.register(ClientCommandManager.literal("models").executes(context -> {
-				var client = context.getSource().getClient();
-				client.send(() -> client.setScreen(new ModelScreen()));
-				return 1;
-			}));
-		});
-
 		ColorProviderRegistry.ITEM.register((stack, tintIndex) -> 4159204, NyakoItems.WATER);
 
 		ColorProviderRegistry.BLOCK.register((state, world, pos, tintIndex) -> {
@@ -198,76 +200,73 @@ public class NyakoClientMod implements ClientModInitializer {
 
 		DimensionEffects.BY_IDENTIFIER.put(NyakoMod.id("echolands"), new EchoLandsDimensionEffects());
 
-		ClientPlayNetworking.registerGlobalReceiver(NyakoNetworking.FLASHBANG,
-				(client, handler, buffer, sender) -> {
-					double distance = buffer.readDouble();
-					client.execute(() -> {
-						client.player.playSound(NyakoSoundEvents.FLASHBANG, 1.0f, 1.0f);
-						((ClientPlayerEntityAccess) client.player).setFlashbangDistance((float) distance);
-						((ClientPlayerEntityAccess) client.player).setFlashbangStrength(1);
-					});
-				}
-		);
+		ParticleFactoryRegistry.getInstance().register(NyakoParticleTypes.ECHO_PORTAL, EchoPortalParticle.Factory::new);
+
 	}
 
-	public static final List<String> downloadedUrls = new ArrayList<>();
+	private static final ConcurrentHashMap<String, CompletableFuture<Identifier>> downloadedSprites = new ConcurrentHashMap<>();
 
-	public static BufferedImage downloadImage(String urlPath) {
-		BufferedImage image = null;
-		URL url;
+	public static BufferedImage downloadImage(String urlPath) throws IOException {
+		NyakoMod.LOGGER.debug("Downloading image from {}", urlPath);
 
-		System.out.println("downloading " + urlPath);
-
-		try {
-			url = new URL(urlPath);
-			URLConnection connection = url.openConnection();
-			connection.setRequestProperty("User-Agent", "NyakoMod");
-			connection.connect();
-			image = ImageIO.read(connection.getInputStream());
-		} catch (Exception e) {
-			e.printStackTrace();
+		URL url = new URL(urlPath);
+		URLConnection connection = url.openConnection();
+		connection.setRequestProperty("User-Agent", "NyakoMod");
+		connection.connect();
+		try (var inputStream = connection.getInputStream()) {
+			BufferedImage image = ImageIO.read(inputStream);
+			if (image == null) {
+				throw new IOException("Unsupported or invalid image: " + urlPath);
+			}
+			return image;
 		}
-
-		if (image == null) {
-			// ?? we just did this server side but client side it failed so whatever
-			System.out.print("failed to dl...?");
-			return null;
-		}
-
-		return image;
 	}
 
-	public static Identifier downloadSprite(String urlPath) {
-		var hash = NyakoUtils.hashString(urlPath);
-		var id = NyakoMod.id(hash);
+	public static CompletableFuture<Identifier> downloadSprite(String urlPath) {
+		var future = downloadedSprites.computeIfAbsent(urlPath, NyakoClientMod::startSpriteDownload);
+		future.whenComplete((id, error) -> {
+			if (error != null) {
+				downloadedSprites.remove(urlPath, future);
+			}
+		});
+		return future;
+	}
 
-		if (downloadedUrls.contains(urlPath)) {
-			return id;
-		}
+	private static CompletableFuture<Identifier> startSpriteDownload(String urlPath) {
+		var future = new CompletableFuture<Identifier>();
+		var id = NyakoMod.id(NyakoUtils.hashString(urlPath));
 
-		downloadedUrls.add(urlPath);
+		CompletableFuture.runAsync(() -> {
+			NativeImage nativeImage;
+			try {
+				nativeImage = getFromBuffered(downloadImage(urlPath));
+			} catch (Exception e) {
+				NyakoMod.LOGGER.error("Failed to download sprite from {}", urlPath, e);
+				future.completeExceptionally(e);
+				return;
+			}
 
-		var image = downloadImage(urlPath);
+			MinecraftClient client = MinecraftClient.getInstance();
+			try {
+				client.execute(() -> {
+					try {
+						client.getTextureManager().registerTexture(id, new NativeImageBackedTexture(nativeImage));
+						NyakoMod.LOGGER.debug("Image finish downloading");
+						future.complete(id);
+					} catch (RuntimeException e) {
+						nativeImage.close();
+						NyakoMod.LOGGER.error("Failed to register sprite texture {}", id, e);
+						future.completeExceptionally(e);
+					}
+				});
+			} catch (RuntimeException e) {
+				nativeImage.close();
+				NyakoMod.LOGGER.error("Failed to schedule sprite texture registration {}", id, e);
+				future.completeExceptionally(e);
+			}
+		});
 
-		if (image == null) {
-			return null;
-		}
-
-		NativeImage nativeImage;
-		try {
-			nativeImage = getFromBuffered(image);
-		} catch (IOException e) {
-			e.printStackTrace();
-			return null;
-		}
-
-		NativeImageBackedTexture nativeImageBackedTexture = new NativeImageBackedTexture(nativeImage);
-
-		MinecraftClient client = MinecraftClient.getInstance();
-		client.getTextureManager().registerTexture(id, nativeImageBackedTexture);
-		System.out.println("finished downloading");
-
-		return id;
+		return future;
 	}
 
 	public static NativeImage getFromBuffered(BufferedImage image) throws IOException {

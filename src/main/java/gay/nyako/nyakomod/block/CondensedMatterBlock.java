@@ -23,7 +23,7 @@ public class CondensedMatterBlock extends Block {
         if (player != null && !world.isClient())
         {
             var outcome = CondensedMatterOutcomes.random(world.getRandom());
-            outcome.apply(new OutcomeContext((ServerPlayerEntity) player, (ServerWorld) world, pos));
+            outcome.apply(new OutcomeContext((ServerPlayerEntity) player, (ServerWorld) world, pos, player.getRegistryManager()));
         }
     }
 }

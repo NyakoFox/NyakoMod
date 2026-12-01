@@ -1,0 +1,32 @@
+{
+  "parent": "nyakomod:nyakomod/diamond_coin",
+  "criteria": {
+    "inventory_changed": {
+      "conditions": {
+        "items": [
+          {
+            "items": "nyakomod:netherite_coin"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "Obtain your first Netherite Coin"
+    },
+    "frame": "goal",
+    "icon": {
+      "count": 1,
+      "id": "nyakomod:netherite_coin"
+    },
+    "title": "You're Rich"
+  },
+  "requirements": [
+    [
+      "inventory_changed"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

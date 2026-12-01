@@ -20,20 +20,15 @@ public class LactoseIntoleranceEffect extends StatusEffect {
         return i > 0 ? duration % i == 0 : true;
     }
 
+
+
     @Override
-    public void applyUpdateEffect(LivingEntity entity, int amplifier) {
+    public boolean applyUpdateEffect(LivingEntity entity, int amplifier) {
         if (entity instanceof PlayerEntity playerEntity)
         {
-            // Same as spilled milk... but hurt the player every time they loose milk
+            // Same as spilled milk... but hurt the player every time they lose milk
             PlayerEntityAccess playerEntityAccess = (PlayerEntityAccess) playerEntity;
-            if (playerEntityAccess.getMilk() > 0)
-            {
-                playerEntityAccess.setMilk(playerEntityAccess.getMilk() - 2);
-                playerEntity.damage(new DamageSource(
-                        entity.getWorld().getRegistryManager()
-                                .get(RegistryKeys.DAMAGE_TYPE)
-                                .entryOf(NyakoMod.LACTOSE_INTOLERANCE_DAMAGE_TYPE)), 2);
-            }
+
             if (playerEntityAccess.getMilkSaturation() > 0)
             {
                 playerEntityAccess.setMilkSaturation(0);
@@ -42,6 +37,18 @@ public class LactoseIntoleranceEffect extends StatusEffect {
             {
                 playerEntityAccess.setMilkTimer(0);
             }
+
+            if (playerEntityAccess.getMilk() > 0)
+            {
+                playerEntityAccess.setMilk(playerEntityAccess.getMilk() - 2);
+                playerEntity.damage(new DamageSource(
+                        entity.getWorld().getRegistryManager()
+                                .get(RegistryKeys.DAMAGE_TYPE)
+                                .entryOf(NyakoMod.LACTOSE_INTOLERANCE_DAMAGE_TYPE)), 2);
+                return true;
+            }
         }
+
+        return false;
     }
 }

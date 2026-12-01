@@ -1,8 +1,10 @@
 package gay.nyako.nyakomod.item;
 
-import gay.nyako.nyakomod.utils.CunkCoinUtils;
 import gay.nyako.nyakomod.NyakoSoundEvents;
+import gay.nyako.nyakomod.utils.CunkCoinUtils;
 import net.minecraft.block.Block;
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.NbtComponent;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.ItemStack;
@@ -48,12 +50,15 @@ public class CoinItem extends BlockItem {
         if (hungryBag == null) {
             return super.use(world, user, hand);
         }
-        NbtCompound tag = hungryBag.getOrCreateNbt();
+
+        NbtComponent nbtComponent = hungryBag.getOrDefault(DataComponentTypes.CUSTOM_DATA, NbtComponent.DEFAULT);
+        NbtCompound tag = nbtComponent.copyNbt();
         var coin = (CoinItem) stack.getItem();
         tag.putInt(coin.getCoinKey(), tag.getInt(coin.getCoinKey()) + stack.getCount());
+        hungryBag.set(DataComponentTypes.CUSTOM_DATA, NbtComponent.of(tag));
         ((BagOfCoinsItem) hungryBag.getItem()).rebalance(hungryBag);
         stack.setCount(0);
-        user.playSound(NyakoSoundEvents.COIN_COLLECT, SoundCategory.MASTER, 0.7f, 1f);
+        user.playSoundToPlayer(NyakoSoundEvents.COIN_COLLECT, SoundCategory.MASTER, 0.7f, 1f);
         return new TypedActionResult<ItemStack>(ActionResult.SUCCESS, user.getStackInHand(hand));
     }
 }

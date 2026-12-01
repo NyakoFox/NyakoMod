@@ -1,7 +1,6 @@
 package gay.nyako.nyakomod.entity;
 
 import gay.nyako.nyakomod.NyakoEntities;
-import java.util.Set;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.LeavesBlock;
 import net.minecraft.entity.EntityStatuses;
@@ -9,7 +8,10 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.FuzzyTargeting;
 import net.minecraft.entity.ai.control.FlightMoveControl;
-import net.minecraft.entity.ai.goal.*;
+import net.minecraft.entity.ai.goal.FlyGoal;
+import net.minecraft.entity.ai.goal.FollowMobGoal;
+import net.minecraft.entity.ai.goal.LookAtEntityGoal;
+import net.minecraft.entity.ai.goal.WanderAroundFarGoal;
 import net.minecraft.entity.ai.pathing.BirdNavigation;
 import net.minecraft.entity.ai.pathing.EntityNavigation;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
@@ -28,7 +30,7 @@ import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
 
 public class PetDragonEntity extends PetEntity {
-    public PetDragonEntity(EntityType<? extends PathAwareEntity> entityType, World world) {
+    public PetDragonEntity(EntityType<? extends PetEntity> entityType, World world) {
         super(entityType, world);
 
         this.moveControl = new FlightMoveControl(this, 10, true);
@@ -91,11 +93,6 @@ public class PetDragonEntity extends PetEntity {
 
     @Override
     protected void fall(double heightDifference, boolean onGround, BlockState state, BlockPos landedPosition) {
-    }
-
-    @Override
-    public EntityView method_48926() {
-        return getWorld();
     }
 
     static class FlyOntoTreeGoal

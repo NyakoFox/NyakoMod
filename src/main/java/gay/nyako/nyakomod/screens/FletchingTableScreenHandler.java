@@ -1,12 +1,15 @@
 package gay.nyako.nyakomod.screens;
 
-import gay.nyako.nyakomod.*;
+import gay.nyako.nyakomod.NyakoRecipeTypes;
+import gay.nyako.nyakomod.NyakoScreenHandlers;
+import gay.nyako.nyakomod.NyakoSoundEvents;
 import gay.nyako.nyakomod.recipe.FletchingRecipe;
+import gay.nyako.nyakomod.recipe.FletchingRecipeInput;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
-import net.minecraft.inventory.CraftingInventory;
 import net.minecraft.inventory.CraftingResultInventory;
 import net.minecraft.inventory.Inventory;
+import net.minecraft.inventory.SimpleInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.recipe.RecipeEntry;
 import net.minecraft.screen.ScreenHandler;
@@ -25,7 +28,7 @@ public class FletchingTableScreenHandler extends ScreenHandler {
     private final ScreenHandlerContext context;
     private long lastTakeResultTime;
 
-    public final CraftingInventory inventory = new CraftingInventory(this, 1, 3);
+    public final SimpleInventory inventory = new SimpleInventory(3);
     private final CraftingResultInventory resultInventory = new CraftingResultInventory();
 
     public FletchingTableScreenHandler(int syncId, PlayerInventory inventory) {
@@ -35,15 +38,17 @@ public class FletchingTableScreenHandler extends ScreenHandler {
     public FletchingTableScreenHandler(int syncId, PlayerInventory playerInventory, final ScreenHandlerContext context) {
         super(NyakoScreenHandlers.FLETCHING_TABLE, syncId);
         this.context = context;
+        this.inventory.addListener(this::onContentChanged);
 
         this.addSlot(new Slot(inventory, HEAD_SLOT_INDEX, 49, 17));
         this.addSlot(new Slot(inventory, SHAFT_SLOT_INDEX, 49, 35));
         this.addSlot(new Slot(inventory, FLETCHING_SLOT_INDEX, 49, 53));
 
-        this.addSlot(new Slot(resultInventory, RESULT_SLOT_INDEX, 107, 35) {
+        this.addSlot(new Slot(resultInventory, 0, 107, 35) {
             @Override
             public void onTakeItem(PlayerEntity player, ItemStack stack) {
-                DefaultedList<ItemStack> stacks = player.getWorld().getRecipeManager().getRemainingStacks(NyakoRecipeTypes.FLETCHING, FletchingTableScreenHandler.this.inventory, player.getWorld());
+                FletchingRecipeInput input = FletchingTableScreenHandler.this.createRecipeInput();
+                DefaultedList<ItemStack> stacks = player.getWorld().getRecipeManager().getRemainingStacks(NyakoRecipeTypes.FLETCHING, input, player.getWorld());
                 for (int i = 0; i < stacks.size(); i++) {
                     ItemStack inventoryStack = FletchingTableScreenHandler.this.inventory.getStack(i);
                     ItemStack remainingStack = stacks.get(i);
@@ -57,7 +62,7 @@ public class FletchingTableScreenHandler extends ScreenHandler {
                     if (!remainingStack.isEmpty()) {
                         if (inventoryStack.isEmpty()) {
                             FletchingTableScreenHandler.this.inventory.setStack(i, remainingStack);
-                        } else if (ItemStack.canCombine(inventoryStack, remainingStack)) {
+                        } else if (ItemStack.areItemsAndComponentsEqual(inventoryStack, remainingStack)) {
                             inventoryStack.increment(remainingStack.getCount());
                             FletchingTableScreenHandler.this.inventory.setStack(i, inventoryStack);
                         } else if (!player.getInventory().insertStack(remainingStack)) {
@@ -87,6 +92,13 @@ public class FletchingTableScreenHandler extends ScreenHandler {
         }
     }
 
+    private FletchingRecipeInput createRecipeInput() {
+        return new FletchingRecipeInput(
+                inventory.getStack(HEAD_SLOT_INDEX),
+                inventory.getStack(SHAFT_SLOT_INDEX),
+                inventory.getStack(FLETCHING_SLOT_INDEX)
+        );
+    }
 
     @Override
     public void onContentChanged(Inventory inventory) {
@@ -95,17 +107,18 @@ public class FletchingTableScreenHandler extends ScreenHandler {
                 return;
             }
 
-            Optional<RecipeEntry<FletchingRecipe>> match = world.getRecipeManager().getFirstMatch(NyakoRecipeTypes.FLETCHING, this.inventory, world);
+            FletchingRecipeInput input = this.createRecipeInput();
+            Optional<RecipeEntry<FletchingRecipe>> match = world.getRecipeManager().getFirstMatch(NyakoRecipeTypes.FLETCHING, input, world);
 
             ItemStack outputStack = ItemStack.EMPTY;
 
             if (match.isPresent())
             {
                 RecipeEntry<FletchingRecipe> recipe = match.get();
-                outputStack = recipe.value().craft(this.inventory, world.getRegistryManager());
+                outputStack = recipe.value().craft(input, world.getRegistryManager());
             }
 
-            resultInventory.setStack(RESULT_SLOT_INDEX, outputStack);
+            resultInventory.setStack(0, outputStack);
             sendContentUpdates();
         });
     }
@@ -170,7 +183,7 @@ public class FletchingTableScreenHandler extends ScreenHandler {
     @Override
     public void onClosed(PlayerEntity player) {
         super.onClosed(player);
-        this.resultInventory.removeStack(3);
+        this.resultInventory.removeStack(0);
         this.context.run((world, pos) -> this.dropInventory(player, this.inventory));
     }
 }

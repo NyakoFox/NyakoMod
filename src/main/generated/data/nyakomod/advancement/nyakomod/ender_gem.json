@@ -1,0 +1,29 @@
+{
+  "parent": "nyakomod:nyakomod/root",
+  "criteria": {
+    "consume_item": {
+      "conditions": {
+        "item": {
+          "items": "nyakomod:ender_gem"
+        }
+      },
+      "trigger": "minecraft:consume_item"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "Find an Ender Gem."
+    },
+    "icon": {
+      "count": 1,
+      "id": "nyakomod:ender_gem"
+    },
+    "title": "From The Ancients"
+  },
+  "requirements": [
+    [
+      "consume_item"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

@@ -12,6 +12,11 @@ public class CustomHangingSignBlockEntity extends HangingSignBlockEntity {
     }
 
     @Override
+    public boolean supports(BlockState state) {
+        return NyakoEntities.CUSTOM_HANGING_SIGN_BLOCK_ENTITY.supports(state);
+    }
+
+    @Override
     public BlockEntityType<?> getType() {
         return NyakoEntities.CUSTOM_HANGING_SIGN_BLOCK_ENTITY;
     }

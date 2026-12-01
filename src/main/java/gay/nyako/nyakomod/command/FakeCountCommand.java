@@ -5,10 +5,10 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import eu.pb4.placeholders.api.TextParserUtils;
+import gay.nyako.nyakomod.NyakoComponents;
 import gay.nyako.nyakomod.utils.ChatPrefixes;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.command.CommandManager;
 import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.text.MutableText;
@@ -36,7 +36,7 @@ public class FakeCountCommand {
         if (heldStack.isEmpty()) {
             context.getSource().sendError(ChatPrefixes.ERROR.apply("<white>You can't set the count of nothing.</white>"));
         } else {
-            heldStack.removeSubNbt("customCount");
+            heldStack.remove(NyakoComponents.FAKE_ITEM_COUNT);
             context.getSource().sendFeedback(() -> ChatPrefixes.SUCCESS.apply("Your item's count has been reset."), false);
         }
         return 1;
@@ -53,9 +53,7 @@ public class FakeCountCommand {
         if (heldStack.isEmpty()) {
             context.getSource().sendError(ChatPrefixes.ERROR.apply("<white>You can't set the count of nothing.</white>"));
         } else {
-            var nbt = heldStack.getOrCreateNbt();
-            nbt.putString("customCount", newCount.getString());
-            heldStack.setNbt(nbt);
+            heldStack.set(NyakoComponents.FAKE_ITEM_COUNT, newCount.getString());
 
             var startingText = (MutableText) TextParserUtils.formatText("<green>[✔]</green> <bold>>></bold> Your item now has the count of ");
             context.getSource().sendFeedback(() -> startingText.append(newCount).append("."), false);

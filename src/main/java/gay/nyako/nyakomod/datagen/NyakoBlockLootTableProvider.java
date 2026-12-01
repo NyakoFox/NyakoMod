@@ -16,13 +16,15 @@ import net.minecraft.loot.entry.ItemEntry;
 import net.minecraft.loot.function.SetCountLootFunction;
 import net.minecraft.loot.provider.number.ConstantLootNumberProvider;
 import net.minecraft.predicate.StatePredicate;
+import net.minecraft.registry.RegistryWrapper;
 
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
 import java.util.stream.IntStream;
 
 public class NyakoBlockLootTableProvider extends FabricBlockLootTableProvider {
-    public NyakoBlockLootTableProvider(FabricDataOutput generator) {
-        super(generator);
+    public NyakoBlockLootTableProvider(FabricDataOutput generator, CompletableFuture<RegistryWrapper.WrapperLookup> registryLookup) {
+        super(generator, registryLookup);
     }
 
     public void registerSingleCoinBlocks(Block inputBlock) {

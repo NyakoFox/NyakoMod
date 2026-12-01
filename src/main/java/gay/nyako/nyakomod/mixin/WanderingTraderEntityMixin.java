@@ -1,7 +1,6 @@
 package gay.nyako.nyakomod.mixin;
 
 import gay.nyako.nyakomod.item.SoulJarItem;
-import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.entity.passive.WanderingTraderEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;

@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "nyakomod:brickus"
+  },
+  "result": {
+    "id": "nyakomod:brickus_slab",
+    "count": 2
+  }
+}

@@ -1,0 +1,25 @@
+{
+	"outcomes": [
+		{
+			"type": "nyakomod:item",
+			"item": "minecraft:slime_ball",
+			"count": 1,
+			"components": {
+                "minecraft:enchantments": {
+                    "levels": {
+                        "minecraft:knockback": 255
+                    },
+                    "show_in_tooltip": false
+                },
+                "minecraft:hide_additional_tooltip": {},
+                "minecraft:lore": [
+                    "{\"text\":\"Knockback ∞\",\"italic\":false,\"color\":\"gray\"}",
+                    "{\"text\":\"\",\"italic\":false,\"color\":\"gray\"}",
+                    "{\"text\":\"When in Main Hand:\",\"italic\":false,\"color\":\"gray\"}",
+                    "{\"text\":\"+∞ Attack Knockback\",\"italic\":false,\"color\":\"blue\"}"
+                ],
+                "minecraft:custom_name": "{\"text\":\"Knockback Slimeball\",\"italic\":false}"
+            }
+		}
+	]
+}

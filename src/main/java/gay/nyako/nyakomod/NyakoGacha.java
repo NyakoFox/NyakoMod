@@ -2,20 +2,30 @@ package gay.nyako.nyakomod;
 
 import gay.nyako.nyakomod.item.PresentItem;
 import gay.nyako.nyakomod.item.gacha.GachaItem;
-import net.minecraft.enchantment.EnchantmentHelper;
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.PotionContentsComponent;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.potion.PotionUtil;
+import net.minecraft.potion.Potion;
 import net.minecraft.potion.Potions;
+import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.text.Text;
-import net.minecraft.util.math.random.Random;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public class NyakoGacha {
     public static List<GachaEntry> GACHA_ENTRIES = new ArrayList<>();
+
+    private static ItemStack createPotion(RegistryEntry<Potion> potion) {
+        ItemStack stack = new ItemStack(Items.POTION);
+        stack.set(
+                DataComponentTypes.POTION_CONTENTS,
+                new PotionContentsComponent(potion)
+        );
+        return stack;
+    }
 
     public static void register() {
         /* 1-STAR */
@@ -43,8 +53,8 @@ public class NyakoGacha {
 
         /* 3-STAR */
         registerGachaItem(Text.of("the §9Discord Logo"), (GachaItem) NyakoItems.DISCORD_GACHA);
-        registerGachaItem(Text.of("a §2Potion of Luck"), PotionUtil.setPotion(new ItemStack(Items.POTION), Potions.LUCK), 3);
-        registerGachaItem(Text.of("a §2Potion of Unluck"), PotionUtil.setPotion(new ItemStack(Items.POTION), NyakoPotions.UNLUCK), 3);
+        registerGachaItem(Text.of("a §2Potion of Luck"), createPotion(Potions.LUCK), 3);
+        registerGachaItem(Text.of("a §2Potion of Unluck"), createPotion(NyakoPotions.UNLUCK), 3);
         registerGachaItem(Text.of("5 §6Gold CunkCoin™"), NyakoItems.GOLD_COIN, 5, 3);
         registerGachaItem(Text.of("16 §7Iron Ingots"), Items.IRON_INGOT, 16, 3);
         registerGachaItem(Text.of("16 §aExperience Bottles"), Items.EXPERIENCE_BOTTLE, 16, 3);
@@ -57,7 +67,7 @@ public class NyakoGacha {
         ItemStack brotherStack = new ItemStack(NyakoItems.PRESENT);
         PresentItem.addToPresent(brotherStack, new ItemStack(NyakoItems.MARIO_GACHA));
         PresentItem.addToPresent(brotherStack, new ItemStack(NyakoItems.LUIGI_GACHA));
-        brotherStack.setCustomName(Text.of("Present (Brothers)"));
+        brotherStack.set(DataComponentTypes.CUSTOM_NAME, Text.of("Present (Brothers)"));
         registerGachaItem(Text.of("§cThe §4Brothers"), brotherStack, 3);
 
         /* 4-STAR */

@@ -1,0 +1,25 @@
+{
+	"outcomes": [
+		{
+			"type": "nyakomod:item",
+			"item": "minecraft:splash_potion",
+			"count": 1,
+            "components": {
+                "minecraft:potion_contents": {
+                    "custom_color": 8323072,
+                    "custom_effects": [
+                        { "id": "instant_damage", "duration": 20, "amplifier":2 },
+                        { "id": "darkness", "duration": 200, "amplifier":1 },
+                        { "id": "blindness", "duration": 200, "amplifier":1 },
+                        { "id": "hunger", "duration": 200, "amplifier":255 },
+                        { "id": "mining_fatigue", "duration": 200, "amplifier":10 },
+                        { "id": "poison", "duration": 200, "amplifier":127 },
+                        { "id": "slowness", "duration": 200, "amplifier":127 },
+                        { "id": "weakness", "duration": 200, "amplifier":255 }
+                    ]
+                },
+                "minecraft:custom_name": "{\"text\":\"Splash Potion of Evil\",\"italic\":false}"
+            }
+		}
+	]
+}

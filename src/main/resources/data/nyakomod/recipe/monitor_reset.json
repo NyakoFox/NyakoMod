@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "nyakomod:monitor"
+    }
+  ],
+  "result": {
+    "id": "nyakomod:monitor",
+    "count": 1
+  }
+}

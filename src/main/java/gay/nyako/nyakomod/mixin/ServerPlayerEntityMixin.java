@@ -1,11 +1,14 @@
 package gay.nyako.nyakomod.mixin;
 
-import gay.nyako.nyakomod.access.PlayerEntityAccess;
-import gay.nyako.nyakomod.utils.CunkCoinUtils;
+import gay.nyako.nyakomod.NyakoMod;
 import gay.nyako.nyakomod.access.ServerPlayerEntityAccess;
-import net.minecraft.entity.player.PlayerEntity;
+import gay.nyako.nyakomod.command.BackCommand;
+import gay.nyako.nyakomod.command.XpCommand;
+import gay.nyako.nyakomod.utils.CunkCoinUtils;
 import net.minecraft.item.Items;
 import net.minecraft.scoreboard.ScoreHolder;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.GameMode;
 import net.minecraft.world.dimension.DimensionType;
@@ -14,11 +17,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import gay.nyako.nyakomod.NyakoMod;
-import gay.nyako.nyakomod.command.BackCommand;
-import gay.nyako.nyakomod.command.XpCommand;
-import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.server.world.ServerWorld;
 
 @Mixin(ServerPlayerEntity.class)
 public abstract class ServerPlayerEntityMixin implements ServerPlayerEntityAccess {
@@ -116,7 +114,7 @@ public abstract class ServerPlayerEntityMixin implements ServerPlayerEntityAcces
     @Redirect(method = "trySleep", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/dimension/DimensionType;natural()Z"))
     public boolean natural(DimensionType dimensionType) {
         var player = ((ServerPlayerEntity) (Object) this);
-        if (player.getStackInHand(player.getActiveHand()).getItem() == Items.WATER_BUCKET)
+        if (player.isHolding(Items.WATER_BUCKET))
         {
             return true;
         }

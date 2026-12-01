@@ -12,13 +12,20 @@ import net.minecraft.loot.function.SetCountLootFunction;
 import net.minecraft.loot.function.SetDamageLootFunction;
 import net.minecraft.loot.provider.number.ConstantLootNumberProvider;
 import net.minecraft.loot.provider.number.UniformLootNumberProvider;
-import net.minecraft.util.Identifier;
+import net.minecraft.registry.RegistryKey;
+import net.minecraft.registry.RegistryWrapper;
 
 import java.util.function.BiConsumer;
 
 public class WoodenCrateLootTableGenerator implements LootTableGenerator {
+    private final RegistryWrapper.WrapperLookup registryLookup;
+
+    public WoodenCrateLootTableGenerator(RegistryWrapper.WrapperLookup registryLookup) {
+        this.registryLookup = registryLookup;
+    }
+
     @Override
-    public void accept(BiConsumer<Identifier, LootTable.Builder> exporter) {
+    public void accept(BiConsumer<RegistryKey<LootTable>, LootTable.Builder> exporter) {
         exporter.accept(NyakoLoot.WOODEN_CRATE_LOOT_TABLE,
                 LootTable.builder().pool(
                         LootPool.builder()
@@ -30,9 +37,9 @@ public class WoodenCrateLootTableGenerator implements LootTableGenerator {
                                 .with(ItemEntry.builder(Items.EXPERIENCE_BOTTLE).weight(4).apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(1.0f, 3.0f))))
                                 .with(ItemEntry.builder(Items.NAME_TAG).weight(4))
                                 .with(ItemEntry.builder(Items.SADDLE).weight(4))
-                                .with(ItemEntry.builder(Items.BOW).weight(4).apply(SetDamageLootFunction.builder(UniformLootNumberProvider.create(0.0f, 0.25f)))).apply(EnchantWithLevelsLootFunction.builder(ConstantLootNumberProvider.create(30.0f)).allowTreasureEnchantments())
-                                .with(ItemEntry.builder(Items.FISHING_ROD).weight(4).apply(SetDamageLootFunction.builder(UniformLootNumberProvider.create(0.0f, 0.25f)))).apply(EnchantWithLevelsLootFunction.builder(ConstantLootNumberProvider.create(30.0f)).allowTreasureEnchantments())
-                                .with(ItemEntry.builder(Items.BOOK).weight(4).apply(EnchantWithLevelsLootFunction.builder(ConstantLootNumberProvider.create(30.0f)).allowTreasureEnchantments()))
+                                .with(ItemEntry.builder(Items.BOW).weight(4).apply(SetDamageLootFunction.builder(UniformLootNumberProvider.create(0.0f, 0.25f))).apply(EnchantWithLevelsLootFunction.builder(registryLookup, ConstantLootNumberProvider.create(30.0f))))
+                                .with(ItemEntry.builder(Items.FISHING_ROD).weight(4).apply(SetDamageLootFunction.builder(UniformLootNumberProvider.create(0.0f, 0.25f))).apply(EnchantWithLevelsLootFunction.builder(registryLookup, ConstantLootNumberProvider.create(30.0f))))
+                                .with(ItemEntry.builder(Items.BOOK).weight(4).apply(EnchantWithLevelsLootFunction.builder(registryLookup, ConstantLootNumberProvider.create(30.0f))))
                                 .with(ItemEntry.builder(Items.NAUTILUS_SHELL).weight(4))
                                 .with(ItemEntry.builder(Items.HEART_OF_THE_SEA).weight(1))
                                 .with(ItemEntry.builder(NyakoItems.COPPER_COIN).weight(8).apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(30.0f, 60.0f))))

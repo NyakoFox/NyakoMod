@@ -1,14 +1,18 @@
 package gay.nyako.nyakomod.item.gacha;
 
-import net.minecraft.client.item.TooltipContext;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.text.*;
+import net.minecraft.item.tooltip.TooltipType;
+import net.minecraft.text.MutableText;
+import net.minecraft.text.Style;
+import net.minecraft.text.Text;
+import net.minecraft.text.Texts;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Rarity;
 import net.minecraft.world.World;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
 
 public class GachaItem extends Item {
     protected int rarity = 1;
@@ -30,17 +34,7 @@ public class GachaItem extends Item {
         }
     }
 
-    public GachaItem(Settings settings, int rarity) {
-        super(settings);
-        this.rarity = rarity;
-    }
-
-    public int getRarity() {
-        return rarity;
-    }
-
-    @Override
-    public Rarity getRarity(ItemStack stack) {
+    public static Rarity getRarityFor(int rarity) {
         switch (rarity) {
             case 1:
             case 2:
@@ -57,8 +51,18 @@ public class GachaItem extends Item {
         return Rarity.COMMON;
     }
 
+
+    public GachaItem(Settings settings, int rarity) {
+        super(settings.rarity(getRarityFor(rarity)));
+        this.rarity = rarity;
+    }
+
+    public int getRarity() {
+        return rarity;
+    }
+
     @Override
-    public void appendTooltip(ItemStack itemStack, World world, List<Text> tooltip, TooltipContext tooltipContext) {
+    public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
         for (MutableText text : this.tooltip) {
             tooltip.add(text);
         }

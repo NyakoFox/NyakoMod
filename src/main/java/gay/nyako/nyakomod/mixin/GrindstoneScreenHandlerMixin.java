@@ -26,27 +26,14 @@ public abstract class GrindstoneScreenHandlerMixin extends ScreenHandler {
     @Shadow
     public final Inventory input;
 
-    @ModifyVariable(method = "updateResult()V", at = @At("STORE"), ordinal = 2)
-    private boolean injected(boolean x) {
-        ItemStack itemStack = this.input.getStack(0);
-        ItemStack itemStack2 = this.input.getStack(1);
-        boolean bl4 = !itemStack.isEmpty() && !itemStack.isOf(Items.ENCHANTED_BOOK) && !itemStack.isOf(Items.ENCHANTED_GOLDEN_APPLE) && !itemStack.hasEnchantments() ||
-                !itemStack2.isEmpty() && !itemStack2.isOf(Items.ENCHANTED_BOOK) && !itemStack2.isOf(Items.ENCHANTED_GOLDEN_APPLE) && !itemStack2.hasEnchantments();
-        return bl4;
-    }
-
-    @Redirect(method = "updateResult()V", at = @At(value = "INVOKE", target = "Lnet/minecraft/item/ItemStack;getCount()I"))
-    private int injected(ItemStack stack) {
-        if (stack.isOf(Items.ENCHANTED_GOLDEN_APPLE)) {
-            return 1;
-        }
-        return stack.getCount();
-    }
-
-    @Inject(method = "grind(Lnet/minecraft/item/ItemStack;II)Lnet/minecraft/item/ItemStack;", at = @At("HEAD"), cancellable = true)
-    private void injected(ItemStack item, int damage, int amount, CallbackInfoReturnable<ItemStack> cir) {
-        if (item.isOf(Items.ENCHANTED_GOLDEN_APPLE)) {
-            cir.setReturnValue(new ItemStack(Items.GOLDEN_APPLE, amount * item.getCount()));
+    @Inject(
+            method = "getOutputStack(Lnet/minecraft/item/ItemStack;Lnet/minecraft/item/ItemStack;)Lnet/minecraft/item/ItemStack;",
+            at = @At("HEAD"),
+            cancellable = true
+    )
+    private static void injected(ItemStack stack1, ItemStack stack2, CallbackInfoReturnable<ItemStack> cir) {
+        if (stack1.isOf(Items.ENCHANTED_GOLDEN_APPLE) && stack2.isEmpty()) {
+            cir.setReturnValue(new ItemStack(Items.GOLDEN_APPLE, stack1.getCount()));
         }
     }
 }

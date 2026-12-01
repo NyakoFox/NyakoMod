@@ -1,8 +1,10 @@
 package gay.nyako.nyakomod.entity;
 
 import gay.nyako.nyakomod.NyakoClientMod;
+import gay.nyako.nyakomod.NyakoComponents;
 import gay.nyako.nyakomod.NyakoEntities;
 import gay.nyako.nyakomod.NyakoItems;
+import gay.nyako.nyakomod.components.MonitorComponent;
 import gay.nyako.nyakomod.screens.MonitorScreen;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -19,12 +21,14 @@ import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.entity.decoration.AbstractDecorationEntity;
+import net.minecraft.entity.decoration.painting.PaintingVariant;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.s2c.play.EntitySpawnS2CPacket;
+import net.minecraft.server.network.EntityTrackerEntry;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.ActionResult;
@@ -38,7 +42,6 @@ import net.minecraft.world.World;
 import org.apache.commons.lang3.Validate;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.concurrent.ExecutorService;
 import java.util.function.Predicate;
 
 public class MonitorEntity extends AbstractDecorationEntity {
@@ -66,17 +69,11 @@ public class MonitorEntity extends AbstractDecorationEntity {
     }
 
     @Override
-    protected float getEyeHeight(EntityPose pose, EntityDimensions dimensions) {
-        return 0.0f;
-    }
-
-    @Override
-    protected void initDataTracker() {
-        super.initDataTracker();
-        this.dataTracker.startTracking(TEXTURE_URL, "");
-        this.dataTracker.startTracking(WIDTH, 1);
-        this.dataTracker.startTracking(HEIGHT, 1);
-        this.dataTracker.startTracking(FILL_MODE, false);
+    protected void initDataTracker(DataTracker.Builder builder) {
+        builder.add(TEXTURE_URL, "");
+        builder.add(WIDTH, 1);
+        builder.add(HEIGHT, 1);
+        builder.add(FILL_MODE, false);
     }
 
     @Override
@@ -124,8 +121,12 @@ public class MonitorEntity extends AbstractDecorationEntity {
         this.dataTracker.set(TEXTURE_URL, newURL);
         if (getWorld().isClient()) {
             identifier = null;
-            if (!newURL.equals("")) {
-                (new Thread(() -> identifier = NyakoClientMod.downloadSprite(newURL))).start();
+            if (!newURL.isEmpty()) {
+                NyakoClientMod.downloadSprite(newURL).thenAccept(downloadedIdentifier -> {
+                    if (newURL.equals(getURL())) {
+                        identifier = downloadedIdentifier;
+                    }
+                });
             }
         }
     }
@@ -165,16 +166,6 @@ public class MonitorEntity extends AbstractDecorationEntity {
     }
 
     @Override
-    public int getWidthPixels() {
-        return 16 * getMonitorWidth();
-    }
-
-    @Override
-    public int getHeightPixels() {
-        return 16 * getMonitorHeight();
-    }
-
-    @Override
     public void onPlace() {
         this.playSound(this.getPlaceSound(), 1.0f, 1.0f);
     }
@@ -183,10 +174,9 @@ public class MonitorEntity extends AbstractDecorationEntity {
         return SoundEvents.ENTITY_ITEM_FRAME_PLACE;
     }
 
-
     @Override
-    public Packet<ClientPlayPacketListener> createSpawnPacket() {
-        return new EntitySpawnS2CPacket(this, this.facing.getId(), this.getDecorationBlockPos());
+    public Packet<ClientPlayPacketListener> createSpawnPacket(EntityTrackerEntry entityTrackerEntry) {
+        return new EntitySpawnS2CPacket(this, this.facing.getId(), getAttachedBlockPos());
     }
 
     @Override
@@ -216,74 +206,62 @@ public class MonitorEntity extends AbstractDecorationEntity {
     }
 
     @Override
-    protected void updateAttachmentPosition() {
-        if (this.facing == null) {
-            return;
-        }
-
-        var pos = this.attachmentPos;
-
-        double x = (double)pos.getX() + 0.5;
-        double y = (double)pos.getY() + 0.5;
-        double z = (double)pos.getZ() + 0.5;
-
-        var width = this.getMonitorWidth();
-        var height = this.getMonitorHeight();
-
+    protected Box calculateBoundingBox(BlockPos pos, Direction side) {
+        int width = this.getMonitorWidth();
+        int height = this.getMonitorHeight();
         double widthOffset = this.calculateSize(width);
         double heightOffset = this.calculateSize(height);
-        x -= (double)this.facing.getOffsetX() * (15d/32d);
-        y -= (double)this.facing.getOffsetY() * (15d/32d);
-        z -= (double)this.facing.getOffsetZ() * (15d/32d);
 
-        double xOffset;
+        double centerX = (double)pos.getX() + 0.5 - (double)side.getOffsetX() * (15d / 32d);
+        double centerY = (double)pos.getY() + 0.5 - (double)side.getOffsetY() * (15d / 32d);
+        double centerZ = (double)pos.getZ() + 0.5 - (double)side.getOffsetZ() * (15d / 32d);
+
+        double xOffset = 0;
         double yOffset = 0;
-        double zOffset;
+        double zOffset = 0;
 
-        if (this.facing.getAxis().isHorizontal()) {
-            Direction direction = this.facing.rotateYCounterclockwise();
-            var halfWidth = width / 2;
+        if (side.getAxis().isHorizontal()) {
+            Direction direction = side.rotateYCounterclockwise();
+            int halfWidth = width / 2;
             xOffset = direction.getOffsetX() * (halfWidth - widthOffset);
             zOffset = direction.getOffsetZ() * (halfWidth - widthOffset);
-
             yOffset = (double)(height / -2) + heightOffset;
         } else {
-            xOffset = (double)(width  / 2) - widthOffset;
+            xOffset = (double)(width / 2) - widthOffset;
             zOffset = (double)(height / 2) - heightOffset;
         }
-        this.setPos(x + xOffset, y + yOffset, z + zOffset);
 
-        widthOffset = this.getWidthPixels();
-        heightOffset = this.getHeightPixels();
-        double j = this.getWidthPixels();
+        centerX += xOffset;
+        centerY += yOffset;
+        centerZ += zOffset;
 
-        if (this.facing.getAxis().isVertical()) {
-            j = this.getHeightPixels();
+        double halfWidth = width / 2.0;
+        double halfHeight = height / 2.0;
+        double halfX = halfWidth;
+        double halfY = halfHeight;
+        double halfZ = halfWidth;
+
+        switch (side.getAxis()) {
+            case X -> halfX = 1.0 / 32.0;
+            case Y -> {
+                halfY = 1.0 / 32.0;
+                halfZ = halfHeight;
+            }
+            case Z -> halfZ = 1.0 / 32.0;
         }
 
-        Direction.Axis axis = this.facing.getAxis();
-        switch (axis) {
-            case X -> widthOffset  = 1.0;
-            case Y -> heightOffset = 1.0;
-            case Z -> j = 1.0;
-        }
-
-        widthOffset  /= 32.0;
-        heightOffset /= 32.0;
-
-        var box = new Box(
-                x - widthOffset + xOffset,
-                y - heightOffset + yOffset,
-                z - (j /= 32.0) + zOffset,
-                x + widthOffset + xOffset,
-                y + heightOffset + yOffset,
-                z + j + zOffset);
-        this.setBoundingBox(box);
+        return new Box(
+                centerX - halfX,
+                centerY - halfY,
+                centerZ - halfZ,
+                centerX + halfX,
+                centerY + halfY,
+                centerZ + halfZ);
     }
 
     @Override
     public Vec3d getSyncedPos() {
-        return Vec3d.of(this.attachmentPos);
+        return Vec3d.of(this.getAttachedBlockPos());
     }
 
     @Override
@@ -305,7 +283,7 @@ public class MonitorEntity extends AbstractDecorationEntity {
         if (!this.getWorld().isSpaceEmpty(this)) {
             return false;
         }
-        BlockState blockState = this.getWorld().getBlockState(this.attachmentPos.offset(this.facing.getOpposite()));
+        BlockState blockState = this.getWorld().getBlockState(this.getAttachedBlockPos().offset(this.facing.getOpposite()));
         if (!(blockState.isSolid() || this.facing.getAxis().isHorizontal() && AbstractRedstoneGateBlock.isRedstoneGate(blockState))) {
             return false;
         }
@@ -332,14 +310,9 @@ public class MonitorEntity extends AbstractDecorationEntity {
     protected ItemStack getAsItemStack() {
         var stack = new ItemStack(NyakoItems.MONITOR);
 
-        if (!(getMonitorHeight() == 1 && getMonitorWidth() == 1 && getURL().equals(""))) {
-            var nbt = stack.getOrCreateNbt();
-            var monitor = new NbtCompound();
-            monitor.putInt("width", getMonitorWidth());
-            monitor.putInt("height", getMonitorHeight());
-            monitor.putString("url", getURL());
-            nbt.put("monitor", monitor);
-            stack.setNbt(nbt);
+        if (!(getMonitorHeight() == 1 && getMonitorWidth() == 1 && getURL().isEmpty())) {
+            MonitorComponent monitor = new MonitorComponent(getMonitorWidth(), getMonitorHeight(), getURL());
+            stack.set(NyakoComponents.MONITOR_DATA, monitor);
         }
         return stack;
     }
@@ -371,7 +344,7 @@ public class MonitorEntity extends AbstractDecorationEntity {
             case DOWN  -> vec = vec.rotateX((float) Math.toRadians(270));
         }
 
-        var blockPos = getDecorationBlockPos();
+        var blockPos = getAttachedBlockPos();
         this.setPosition(blockPos.getX() + vec.x, blockPos.getY() + vec.y, blockPos.getZ() + vec.z);
     }
 }

@@ -1,0 +1,8 @@
+{
+  "sound_event": "nyakomod:music_disc.clunk",
+  "description": {
+    "translate": "jukebox_song.nyakomod.music_disc_clunk"
+  },
+  "length_in_seconds": 156,
+  "comparator_output": 3
+}

@@ -1,0 +1,18 @@
+{
+	"outcomes": [
+		{
+			"type": "nyakomod:repeat",
+			"count": 36,
+			"outcomes": [
+				{
+					"type": "nyakomod:item",
+					"item": "minecraft:knowledge_book",
+					"count": 1,
+                    "components": {
+                        "minecraft:recipes": [ "minecraft:bread" ]
+                    }
+				}
+			]
+		}
+	]
+}

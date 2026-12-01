@@ -1,18 +1,22 @@
 package gay.nyako.nyakomod.item;
 
-import net.minecraft.client.item.TooltipContext;
-import net.minecraft.entity.Entity;
+import gay.nyako.nyakomod.NyakoComponents;
+import gay.nyako.nyakomod.components.RetentiveBallComponent;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.inventory.StackReference;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.screen.slot.Slot;
 import net.minecraft.text.Text;
-import net.minecraft.util.*;
+import net.minecraft.util.ClickType;
+import net.minecraft.util.Formatting;
+import net.minecraft.util.Hand;
+import net.minecraft.util.TypedActionResult;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
-import org.jetbrains.annotations.Nullable;
+
 import java.util.List;
 
 public class RetentiveBallItem extends Item {
@@ -27,7 +31,8 @@ public class RetentiveBallItem extends Item {
         }
 
         if (!otherStack.isEmpty() && otherStack.isOf(Items.ENDER_EYE)) {
-            var nbt = stack.getOrCreateNbt();
+            RetentiveBallComponent component = stack.getOrDefault(NyakoComponents.RETENTIVE_BALL, RetentiveBallComponent.DEFAULT);
+
             var fuel = getFuel(stack);
 
             if (fuel > getMaxFuel() - getFuelPerEye()) {
@@ -35,7 +40,11 @@ public class RetentiveBallItem extends Item {
             }
 
             otherStack.setCount(otherStack.getCount() - 1);
-            nbt.putInt("fuel", Math.min(fuel + getFuelPerEye(), getMaxFuel()));
+
+            stack.set(NyakoComponents.RETENTIVE_BALL, new RetentiveBallComponent(
+                    Math.min(fuel + getFuelPerEye(), getMaxFuel()),
+                    component.xp()
+            ));
 
             return true;
         }
@@ -52,13 +61,6 @@ public class RetentiveBallItem extends Item {
         }
 
         return TypedActionResult.fail(itemStack);
-    }
-
-    boolean hasLeftClicked = false;
-
-    @Override
-    public void inventoryTick(ItemStack stack, World world, Entity entity, int slot, boolean selected) {
-        super.inventoryTick(stack, world, entity, slot, selected);
     }
 
     public int calculateLevelExperienceCost(int level) {
@@ -120,15 +122,15 @@ public class RetentiveBallItem extends Item {
 
         syncXp(player);
 
-        var nbt = stack.getOrCreateNbt();
-        nbt.putInt("fuel", fuel - Math.abs(clampedXp));
-        nbt.putInt("xp", storedXp + -clampedXp);
-
+        stack.set(NyakoComponents.RETENTIVE_BALL, new RetentiveBallComponent(
+                fuel - Math.abs(clampedXp),
+                storedXp + -clampedXp
+        ));
         return true;
     }
 
     @Override
-    public void appendTooltip(ItemStack stack, @Nullable World world, List<Text> tooltip, TooltipContext context) {
+    public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
         var fuel = getFuel(stack);
         var xp = getXp(stack);
         var levels = calculateStoredLevels(stack);
@@ -146,12 +148,8 @@ public class RetentiveBallItem extends Item {
     }
 
     public int getXp(ItemStack stack) {
-        var nbt = stack.getOrCreateNbt();
-        if (nbt.contains("xp")) {
-            return nbt.getInt("xp");
-        }
-
-        return 0;
+        var component = stack.getOrDefault(NyakoComponents.RETENTIVE_BALL, RetentiveBallComponent.DEFAULT);
+        return component.xp();
     }
 
     public int calculateStoredLevels(ItemStack stack) {
@@ -173,12 +171,8 @@ public class RetentiveBallItem extends Item {
     }
 
     public int getFuel(ItemStack stack) {
-        var nbt = stack.getOrCreateNbt();
-        if (nbt.contains("fuel")) {
-            return nbt.getInt("fuel");
-        }
-
-        return 0;
+        var component = stack.getOrDefault(NyakoComponents.RETENTIVE_BALL, RetentiveBallComponent.DEFAULT);
+        return component.fuel();
     }
 
     public int getFuelPerEye() {

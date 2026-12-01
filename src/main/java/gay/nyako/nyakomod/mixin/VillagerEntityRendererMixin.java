@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.Overwrite;
 
 @Mixin(VillagerEntityRenderer.class)
 public class VillagerEntityRendererMixin {
-    private static final Identifier TEXTURE = new Identifier("textures/entity/villager/villager.png");
+    private static final Identifier TEXTURE = Identifier.of("textures/entity/villager/villager.png");
     private static final Identifier TEXTURE_PEELED = NyakoMod.id("textures/entity/villager/villager_peeled.png");
 
     /**

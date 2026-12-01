@@ -19,7 +19,7 @@ public abstract class SlimeEntityMixin extends LivingEntity {
 	}
 
 	@Inject(method = "remove(Lnet/minecraft/entity/Entity$RemovalReason;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/mob/SlimeEntity;refreshPositionAndAngles(DDDFF)V"), locals = LocalCapture.CAPTURE_FAILEXCEPTION)
-	private void injected(RemovalReason reason, CallbackInfo ci, int i, Text text, boolean bl, float f, int j, int k, int l, float g, float h, SlimeEntity slimeEntity) {
+	private void injected(RemovalReason reason, CallbackInfo ci, int i, Text text, boolean bl, float f, float g, int j, int k, int l, float h, float m, SlimeEntity slimeEntity) {
 		boolean fromSpawner = ((LivingEntityAccess)this).isFromSpawner();
 		((LivingEntityAccess)slimeEntity).setFromSpawner(fromSpawner);
 	}

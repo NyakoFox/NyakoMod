@@ -3,22 +3,16 @@ package gay.nyako.nyakomod.item;
 import dev.emi.trinkets.api.SlotReference;
 import dev.emi.trinkets.api.TrinketItem;
 import gay.nyako.nyakomod.entity.PetEntity;
-import gay.nyako.nyakomod.screens.PetSpriteScreen;
-import java.util.UUID;
-import net.fabricmc.api.EnvType;
-import net.fabricmc.api.Environment;
-import net.minecraft.client.MinecraftClient;
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.NbtComponent;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Hand;
 import net.minecraft.util.TypedActionResult;
-import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
 
 public class PetSummonItem<T extends PetEntity> extends TrinketItem {
@@ -50,7 +44,7 @@ public class PetSummonItem<T extends PetEntity> extends TrinketItem {
     }
 
     public PetEntity getSummonedPet(ItemStack stack, LivingEntity entity) {
-        var nbt = stack.getNbt();
+        var nbt = stack.getOrDefault(DataComponentTypes.CUSTOM_DATA, NbtComponent.DEFAULT).copyNbt();
         if (nbt != null && nbt.contains("entity")) {
             var uuid = nbt.getUuid("entity");
 
@@ -68,10 +62,10 @@ public class PetSummonItem<T extends PetEntity> extends TrinketItem {
     }
 
     public void setSummonedPet(ItemStack stack, PetEntity entity) {
-        var nbt = stack.getOrCreateNbt();
+        var nbt = stack.getOrDefault(DataComponentTypes.CUSTOM_DATA, NbtComponent.DEFAULT).copyNbt();
         nbt.putUuid("entity", entity.getUuid());
 
-        stack.setNbt(nbt);
+        stack.set(DataComponentTypes.CUSTOM_DATA, NbtComponent.of(nbt));
     }
 
     public boolean canUse(World world, PlayerEntity player, Hand hand) {
@@ -96,7 +90,7 @@ public class PetSummonItem<T extends PetEntity> extends TrinketItem {
                 var pet = createPetMethod.create(stack, entity);
                 entity.getWorld().spawnEntity(pet);
 
-                if (stack.hasCustomName()) {
+                if (stack.contains(DataComponentTypes.CUSTOM_NAME)) {
                     pet.setCustomName(stack.getName());
                 }
 

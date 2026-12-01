@@ -1,0 +1,8 @@
+{
+  "sound_event": "nyakomod:music_disc.say_it_aint_so",
+  "description": {
+    "translate": "jukebox_song.nyakomod.music_disc_say_it_aint_so"
+  },
+  "length_in_seconds": 259,
+  "comparator_output": 5
+}

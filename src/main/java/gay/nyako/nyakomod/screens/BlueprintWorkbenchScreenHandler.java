@@ -1,7 +1,9 @@
 package gay.nyako.nyakomod.screens;
 
+import gay.nyako.nyakomod.NyakoComponents;
 import gay.nyako.nyakomod.NyakoItems;
 import gay.nyako.nyakomod.NyakoScreenHandlers;
+import net.minecraft.component.DataComponentTypes;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.inventory.CraftingResultInventory;
@@ -9,12 +11,13 @@ import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.SimpleInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.screen.ScreenHandler;
 import net.minecraft.screen.slot.Slot;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
+
+import java.util.Objects;
 
 public class BlueprintWorkbenchScreenHandler extends ScreenHandler {
     private final Inventory inventory;
@@ -153,15 +156,27 @@ public class BlueprintWorkbenchScreenHandler extends ScreenHandler {
         }
 
         var newStack = new ItemStack(NyakoItems.BLUEPRINT);
-        newStack.setCustomName(Text.translatable("item.nyakomod.blueprint.filled", input.getName()));
+        newStack.set(DataComponentTypes.CUSTOM_NAME, Text.translatable("item.nyakomod.blueprint.filled", input.getName()));
 
         newStack.setCount(1);
-        var nbt = newStack.getOrCreateNbt();
-        var contents = new NbtCompound();
-        nbt.put("blueprint", contents);
-        input.writeNbt(contents);
-        newStack.setNbt(nbt);
+
+        // If the input has a custom name, we'll want to copy that
+        if (input.contains(DataComponentTypes.CUSTOM_NAME)) {
+            newStack.set(NyakoComponents.BLUEPRINT_CUSTOM_NAME, input.get(DataComponentTypes.CUSTOM_NAME));
+        }
+
+        if (input.contains(DataComponentTypes.LORE) && !Objects.requireNonNull(input.get(DataComponentTypes.LORE)).lines().isEmpty()) {
+            newStack.set(NyakoComponents.BLUEPRINT_LORE, input.get(DataComponentTypes.LORE));
+        }
+
+        if (input.contains(NyakoComponents.CUSTOM_MODEL)) {
+            newStack.set(NyakoComponents.BLUEPRINT_CUSTOM_MODEL, input.get(NyakoComponents.CUSTOM_MODEL));
+        }
 
         output.setStack(0, newStack);
+    }
+
+    public static void register() {
+        // empty on purpose
     }
 }

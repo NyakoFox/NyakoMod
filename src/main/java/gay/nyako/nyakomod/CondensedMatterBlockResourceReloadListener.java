@@ -4,6 +4,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.serialization.JsonOps;
 import gay.nyako.nyakomod.data.CondensedMatterOutcome;
 import gay.nyako.nyakomod.data.CondensedMatterOutcomes;
 import gay.nyako.nyakomod.outcomes.*;
@@ -13,8 +14,10 @@ import gay.nyako.nyakomod.outcomes.positions.BlockOutcomePosition;
 import gay.nyako.nyakomod.outcomes.positions.OutcomePosition;
 import gay.nyako.nyakomod.outcomes.positions.PlayerOutcomePosition;
 import net.fabricmc.fabric.api.resource.SimpleSynchronousResourceReloadListener;
+import net.minecraft.component.ComponentChanges;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.StringNbtReader;
+import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.resource.ResourceManager;
 import net.minecraft.util.Identifier;
 import org.jetbrains.annotations.Nullable;
@@ -24,9 +27,15 @@ import java.util.ArrayList;
 import java.util.HashMap;
 
 public class CondensedMatterBlockResourceReloadListener implements SimpleSynchronousResourceReloadListener {
+    private final RegistryWrapper.WrapperLookup registries;
+
+    public CondensedMatterBlockResourceReloadListener(RegistryWrapper.WrapperLookup wrapperLookup) {
+        registries = wrapperLookup;
+    }
+
     @Override
     public Identifier getFabricId() {
-        return NyakoMod.id("condensed_matter_block_outcomes");
+        return NyakoMod.id("condensed_matter_block_outcome");
     }
 
     private boolean isNull(JsonElement element) {
@@ -43,7 +52,7 @@ public class CondensedMatterBlockResourceReloadListener implements SimpleSynchro
         {
             var primitive = element.getAsJsonPrimitive();
             if (primitive.isString()) {
-                return new ConstantOutcomeField<>(new Identifier(primitive.getAsString()));
+                return new ConstantOutcomeField<>(Identifier.of(primitive.getAsString()));
             }
             throw new IllegalStateException("Expected string");
         }
@@ -258,11 +267,11 @@ public class CondensedMatterBlockResourceReloadListener implements SimpleSynchro
     public void reload(ResourceManager manager) {
         CondensedMatterOutcomes.clear();
 
-        manager.findResources("condensed_matter_block_outcomes", identifier -> identifier.getPath().endsWith(".json")).forEach((resourceId, resource) -> {
+        manager.findResources("condensed_matter_block_outcome", identifier -> identifier.getPath().endsWith(".json")).forEach((resourceId, resource) -> {
             try {
-                var outcomeId = new Identifier(
+                var outcomeId = Identifier.of(
                         resourceId.getNamespace(),
-                        resourceId.getPath().substring(32, resourceId.getPath().length() - 5)
+                        resourceId.getPath().substring(31, resourceId.getPath().length() - 5)
                 );
 
                 // Use GSon to parse the JSON file into a JsonObject
@@ -299,6 +308,19 @@ public class CondensedMatterBlockResourceReloadListener implements SimpleSynchro
                 });
                 yield new RepeatOutcome(count, outcomes);
             }
+            case "nyakomod:choice":
+            {
+                var choices = new ArrayList<CondensedMatterOutcomeContainer>();
+                outcomeJson.get("choices").getAsJsonArray().forEach(choiceElement -> {
+                    var choiceContainer = new CondensedMatterOutcomeContainer();
+                    choiceElement.getAsJsonArray().forEach(outcomeJsonElement -> {
+                        var outcomeJsonElementObject = outcomeJsonElement.getAsJsonObject();
+                        choiceContainer.add(getOutcome(outcomeJsonElementObject));
+                    });
+                    choices.add(choiceContainer);
+                });
+                yield new ChoiceOutcome(choices);
+            }
             case "nyakomod:message":
                 yield new MessageOutcome(outcomeJson.get("value"));
             case "nyakomod:command":
@@ -331,20 +353,17 @@ public class CondensedMatterBlockResourceReloadListener implements SimpleSynchro
             case "nyakomod:item": {
                 var id = getIdentifier(outcomeJson.get("item"));
                 var count = getInteger(outcomeJson.get("count"), 1);
-                var nbt = outcomeJson.get("nbt");
+                var componentsJson = outcomeJson.get("components");
 
                 var pos = getPosition(outcomeJson.get("position"));
 
-                if (nbt == null || nbt.isJsonNull()) {
+                if (componentsJson == null || componentsJson.isJsonNull()) {
                     yield new ItemOutcome(pos, id, count);
                 } else {
-                    NbtCompound nbtObject;
-                    try {
-                        nbtObject = StringNbtReader.parse(nbt.getAsString());
-                    } catch (CommandSyntaxException e) {
-                        throw new IllegalStateException("NBT is invalid", e);
-                    }
-                    yield new ItemOutcome(pos, id, count, nbtObject);
+                    ComponentChanges components = ComponentChanges.CODEC
+                            .parse(registries.getOps(JsonOps.INSTANCE), componentsJson)
+                            .getOrThrow();
+                    yield new ItemOutcome(pos, id, count, components);
                 }
             }
             case "nyakomod:block": {

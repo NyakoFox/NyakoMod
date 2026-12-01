@@ -1,7 +1,9 @@
 package gay.nyako.nyakomod.mixin;
 
 import gay.nyako.nyakomod.access.VillagerEntityAccess;
+import gay.nyako.nyakomod.item.SoulJarItem;
 import net.minecraft.entity.EntityType;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
@@ -21,8 +23,6 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-import gay.nyako.nyakomod.item.SoulJarItem;
-
 @Mixin(VillagerEntity.class)
 public abstract class VillagerEntityMixin extends MerchantEntity implements VillagerEntityAccess {
 
@@ -33,8 +33,8 @@ public abstract class VillagerEntityMixin extends MerchantEntity implements Vill
 	}
 
 	@Inject(method = "initDataTracker", at = @At("TAIL"))
-	private void init(CallbackInfo callbackInfo) {
-		this.dataTracker.startTracking(PEELED_TYPE, false);
+	private void init(DataTracker.Builder builder, CallbackInfo callbackInfo) {
+		builder.add(PEELED_TYPE, false);
 	}
 
 	@Override
@@ -65,7 +65,7 @@ public abstract class VillagerEntityMixin extends MerchantEntity implements Vill
 		} else if (itemStack.getItem() instanceof ShearsItem) {
 			if (!this.isPeeled()) {
 				this.setPeeled(true);
-				itemStack.damage(1, player, (p) -> p.sendToolBreakStatus(hand));
+				itemStack.damage(1, player, LivingEntity.getSlotForHand(hand));
 				cir.setReturnValue(ActionResult.SUCCESS);
 				player.getWorld().playSound(player, this.getBlockPos(), SoundEvents.ENTITY_SHEEP_SHEAR, this.getSoundCategory(), 1.0F, 1.0F);
 			} else {

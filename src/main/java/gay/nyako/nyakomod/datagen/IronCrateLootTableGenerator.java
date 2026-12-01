@@ -12,13 +12,20 @@ import net.minecraft.loot.function.SetCountLootFunction;
 import net.minecraft.loot.function.SetDamageLootFunction;
 import net.minecraft.loot.provider.number.ConstantLootNumberProvider;
 import net.minecraft.loot.provider.number.UniformLootNumberProvider;
-import net.minecraft.util.Identifier;
+import net.minecraft.registry.RegistryKey;
+import net.minecraft.registry.RegistryWrapper;
 
 import java.util.function.BiConsumer;
 
 public class IronCrateLootTableGenerator implements LootTableGenerator {
+    private final RegistryWrapper.WrapperLookup registryLookup;
+
+    public IronCrateLootTableGenerator(RegistryWrapper.WrapperLookup registryLookup) {
+        this.registryLookup = registryLookup;
+    }
+
     @Override
-    public void accept(BiConsumer<Identifier, LootTable.Builder> exporter) {
+    public void accept(BiConsumer<RegistryKey<LootTable>, LootTable.Builder> exporter) {
         exporter.accept(NyakoLoot.IRON_CRATE_LOOT_TABLE,
                 LootTable.builder().pool(
                         LootPool.builder()
@@ -32,9 +39,9 @@ public class IronCrateLootTableGenerator implements LootTableGenerator {
                                 .with(ItemEntry.builder(Items.SALMON).weight(12).apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(1.0f, 6.0f))))
                                 .with(ItemEntry.builder(Items.TROPICAL_FISH).weight(8).apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(1.0f, 3.0f))))
                                 .with(ItemEntry.builder(Items.PUFFERFISH).weight(8).apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(1.0f, 3.0f))))
-                                .with(ItemEntry.builder(Items.BOW).weight(4).apply(SetDamageLootFunction.builder(UniformLootNumberProvider.create(0.25f, 0.50f)))).apply(EnchantWithLevelsLootFunction.builder(ConstantLootNumberProvider.create(30.0f)).allowTreasureEnchantments())
-                                .with(ItemEntry.builder(Items.FISHING_ROD).weight(4).apply(SetDamageLootFunction.builder(UniformLootNumberProvider.create(0.25f, 0.50f)))).apply(EnchantWithLevelsLootFunction.builder(ConstantLootNumberProvider.create(30.0f)).allowTreasureEnchantments())
-                                .with(ItemEntry.builder(Items.BOOK).weight(4).apply(EnchantWithLevelsLootFunction.builder(ConstantLootNumberProvider.create(35.0f)).allowTreasureEnchantments()))
+                                .with(ItemEntry.builder(Items.BOW).weight(4).apply(SetDamageLootFunction.builder(UniformLootNumberProvider.create(0.25f, 0.50f))).apply(EnchantWithLevelsLootFunction.builder(registryLookup, ConstantLootNumberProvider.create(30.0f))))
+                                .with(ItemEntry.builder(Items.FISHING_ROD).weight(4).apply(SetDamageLootFunction.builder(UniformLootNumberProvider.create(0.25f, 0.50f))).apply(EnchantWithLevelsLootFunction.builder(registryLookup, ConstantLootNumberProvider.create(30.0f))))
+                                .with(ItemEntry.builder(Items.BOOK).weight(4).apply(EnchantWithLevelsLootFunction.builder(registryLookup, ConstantLootNumberProvider.create(35.0f))))
                                 .with(ItemEntry.builder(Items.EXPERIENCE_BOTTLE).weight(6).apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(1.0f, 3.0f))))
                                 .with(ItemEntry.builder(Items.NAUTILUS_SHELL).weight(6))
                                 .with(ItemEntry.builder(Items.HEART_OF_THE_SEA).weight(2))

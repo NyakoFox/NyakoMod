@@ -11,15 +11,16 @@ import net.minecraft.entity.projectile.DragonFireballEntity;
 import net.minecraft.entity.projectile.ExplosiveProjectileEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.particle.ParticleTypes;
-import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Overwrite;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
 
 @Mixin(DragonFireballEntity.class)
 public abstract class DragonFireballEntityMixin extends ExplosiveProjectileEntity implements DragonFireballEntityAccess {
+    @Unique
     private boolean isFromAttack = false;
 
     protected DragonFireballEntityMixin(EntityType<? extends ExplosiveProjectileEntity> entityType, World world) {
@@ -27,12 +28,12 @@ public abstract class DragonFireballEntityMixin extends ExplosiveProjectileEntit
     }
 
     @Override
-    public void setFromAttack(boolean fromAttack) {
+    public void nyakoMod$setFromAttack(boolean fromAttack) {
         this.isFromAttack = fromAttack;
     }
 
     @Override
-    public boolean isFromAttack() {
+    public boolean nyakoMod$isFromAttack() {
         return this.isFromAttack;
     }
 
@@ -50,11 +51,9 @@ public abstract class DragonFireballEntityMixin extends ExplosiveProjectileEntit
 
     /**
      * @author NyakoFox
-     * @reason There's a lot more of them, should be able to hit
      */
-    @Overwrite
     @Override
-    public boolean canHit() {
+    public boolean canHit(Entity entity) {
         return isFromAttack;
     }
 
@@ -68,28 +67,12 @@ public abstract class DragonFireballEntityMixin extends ExplosiveProjectileEntit
         if (!isFromAttack) {
             return false;
         }
-        if (this.isInvulnerableTo(source)) {
-            return false;
-        }
-        this.scheduleVelocityUpdate();
-        Entity entity = source.getAttacker();
-        if (entity != null) {
-            if (!this.getWorld().isClient) {
-                Vec3d vec3d = entity.getRotationVector();
-                this.setVelocity(vec3d);
-                this.powerX = vec3d.x * 0.1;
-                this.powerY = vec3d.y * 0.1;
-                this.powerZ = vec3d.z * 0.1;
-                this.setOwner(entity);
-            }
-            return true;
-        }
-        return false;
+        return isInvulnerableTo(source);
     }
 
     @Redirect(method = "onCollision(Lnet/minecraft/util/hit/HitResult;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/AreaEffectCloudEntity;addEffect(Lnet/minecraft/entity/effect/StatusEffectInstance;)V"))
     private void injected(AreaEffectCloudEntity instance, StatusEffectInstance effect) {
-        if (this.isFromAttack()) {
+        if (this.nyakoMod$isFromAttack()) {
             instance.setParticleType(ParticleTypes.EXPLOSION);
             instance.setRadius(2.0f);
             instance.setDuration(20);

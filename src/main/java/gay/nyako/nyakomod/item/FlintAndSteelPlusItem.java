@@ -1,11 +1,10 @@
 package gay.nyako.nyakomod.item;
 
-import com.mojang.datafixers.util.Pair;
 import gay.nyako.nyakomod.access.TntEntityAccess;
-import it.unimi.dsi.fastutil.objects.ObjectArrayList;
-import net.fabricmc.fabric.api.item.v1.FabricItemSettings;
-import net.minecraft.block.*;
-import net.minecraft.entity.ItemEntity;
+import net.minecraft.block.Block;
+import net.minecraft.block.BlockState;
+import net.minecraft.block.Blocks;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.TntEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
@@ -20,8 +19,8 @@ import net.minecraft.world.World;
 import net.minecraft.world.event.GameEvent;
 
 public class FlintAndSteelPlusItem extends Item {
-    public FlintAndSteelPlusItem(FabricItemSettings fabricItemSettings) {
-        super(fabricItemSettings);
+    public FlintAndSteelPlusItem(Item.Settings settings) {
+        super(settings);
     }
 
     @Override
@@ -32,7 +31,7 @@ public class FlintAndSteelPlusItem extends Item {
 
         if (playerEntity instanceof ServerPlayerEntity) {
             ItemStack itemStack = context.getStack();
-            itemStack.damage(1, playerEntity, p -> p.sendToolBreakStatus(context.getHand()));
+            itemStack.damage(1, playerEntity, LivingEntity.getSlotForHand(context.getHand()));
         }
 
         BlockState blockState = world.getBlockState(blockPos = context.getBlockPos());
@@ -69,7 +68,7 @@ public class FlintAndSteelPlusItem extends Item {
         return ActionResult.success(world.isClient());
     }
 
-
+    /*
     private static void tryMergeStack(ObjectArrayList<Pair<ItemStack, BlockPos>> stacks, ItemStack stack, BlockPos pos) {
         int i = stacks.size();
         for (int j = 0; j < i; ++j) {
@@ -82,5 +81,5 @@ public class FlintAndSteelPlusItem extends Item {
             return;
         }
         stacks.add(Pair.of(stack, pos));
-    }
+    }*/
 }

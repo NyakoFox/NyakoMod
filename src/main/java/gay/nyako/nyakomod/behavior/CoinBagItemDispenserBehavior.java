@@ -3,6 +3,8 @@ package gay.nyako.nyakomod.behavior;
 import gay.nyako.nyakomod.NyakoItems;
 import net.minecraft.block.DispenserBlock;
 import net.minecraft.block.dispenser.ItemDispenserBehavior;
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.NbtComponent;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
@@ -18,7 +20,8 @@ public class CoinBagItemDispenserBehavior extends ItemDispenserBehavior {
         Position pos = DispenserBlock.getOutputLocation(pointer);
         World world = pointer.world();
 
-        var nbt = stack.getOrCreateNbt();
+        NbtComponent component = stack.getOrDefault(DataComponentTypes.CUSTOM_DATA, NbtComponent.DEFAULT);
+        var nbt = component.copyNbt();
 
         this.dispenseCoins(nbt, "copper", NyakoItems.COPPER_COIN, direction, pos, world);
         this.dispenseCoins(nbt, "gold", NyakoItems.GOLD_COIN, direction, pos, world);
@@ -26,7 +29,7 @@ public class CoinBagItemDispenserBehavior extends ItemDispenserBehavior {
         this.dispenseCoins(nbt, "diamond", NyakoItems.DIAMOND_COIN, direction, pos, world);
         this.dispenseCoins(nbt, "netherite", NyakoItems.NETHERITE_COIN, direction, pos, world);
 
-        stack.setNbt(nbt);
+        stack.set(DataComponentTypes.CUSTOM_DATA, NbtComponent.of(nbt));
 
         return stack;
     }

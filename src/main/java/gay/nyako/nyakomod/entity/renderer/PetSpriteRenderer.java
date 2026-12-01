@@ -78,13 +78,19 @@ public class PetSpriteRenderer extends EntityRenderer<PetSpriteEntity> {
         RenderSystem.enableDepthTest();
         RenderSystem.depthFunc(GL11.GL_LEQUAL);
         RenderSystem.enableCull();
-        BufferBuilder bufferBuilder = Tessellator.getInstance().getBuffer();
-        bufferBuilder.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_TEXTURE);
-        bufferBuilder.vertex(matrix, x0, y1, z).texture(u0, v1).light(light).next();
-        bufferBuilder.vertex(matrix, x1, y1, z).texture(u1, v1).light(light).next();
-        bufferBuilder.vertex(matrix, x1, y0, z).texture(u1, v0).light(light).next();
-        bufferBuilder.vertex(matrix, x0, y0, z).texture(u0, v0).light(light).next();
+
+        BufferBuilder bufferBuilder = Tessellator.getInstance().begin(
+                VertexFormat.DrawMode.QUADS,
+                VertexFormats.POSITION_TEXTURE
+        );
+
+        bufferBuilder.vertex(matrix, x0, y1, z).texture(u0, v1);
+        bufferBuilder.vertex(matrix, x1, y1, z).texture(u1, v1);
+        bufferBuilder.vertex(matrix, x1, y0, z).texture(u1, v0);
+        bufferBuilder.vertex(matrix, x0, y0, z).texture(u0, v0);
+
         BufferRenderer.drawWithGlobalProgram(bufferBuilder.end());
+
         matrices.pop();
     }
 }

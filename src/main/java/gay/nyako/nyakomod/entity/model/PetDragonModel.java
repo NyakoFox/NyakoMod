@@ -63,9 +63,10 @@ public class PetDragonModel extends EntityModel<PetDragonEntity> {
 		this.rightWing.yaw = MathHelper.cos(ageInTicks * 74.48451f * ((float)Math.PI / 180)) * (float)Math.PI * 0.25f;
 		this.leftWing.yaw = -this.rightWing.yaw;
 	}
+
 	@Override
-	public void render(MatrixStack matrices, VertexConsumer vertexConsumer, int light, int overlay, float red, float green, float blue, float alpha) {
-		Head.render(matrices, vertexConsumer, light, overlay, red, green, blue, alpha);
-		Body.render(matrices, vertexConsumer, light, overlay, red, green, blue, alpha);
+	public void render(MatrixStack matrices, VertexConsumer vertices, int light, int overlay, int color) {
+		Head.render(matrices, vertices, light, overlay, color);
+		Body.render(matrices, vertices, light, overlay, color);
 	}
 }

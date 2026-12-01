@@ -1,6 +1,5 @@
 package gay.nyako.nyakomod.data;
 
-import net.minecraft.nbt.NbtElement;
 import net.minecraft.util.Identifier;
 
 import java.util.ArrayList;

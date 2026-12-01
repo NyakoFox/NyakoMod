@@ -2,11 +2,13 @@ package gay.nyako.nyakomod.item;
 
 import gay.nyako.nyakomod.NyakoItems;
 import gay.nyako.nyakomod.NyakoSoundEvents;
-import net.minecraft.client.item.TooltipContext;
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.NbtComponent;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.inventory.StackReference;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.screen.slot.Slot;
 import net.minecraft.sound.SoundCategory;
@@ -20,6 +22,7 @@ import net.minecraft.world.World;
 import java.util.List;
 
 public class BagOfCoinsItem extends Item {
+    public static boolean EMPTYING_BAG = false;
 
     public BagOfCoinsItem(Settings settings) {
         super(settings);
@@ -34,9 +37,10 @@ public class BagOfCoinsItem extends Item {
                     otherStack.isOf(NyakoItems.DIAMOND_COIN) ||
                     otherStack.isOf(NyakoItems.NETHERITE_COIN)) {
 
-                player.playSound(NyakoSoundEvents.COIN_COLLECT, SoundCategory.MASTER, 0.7f, 1f);
+                player.playSoundToPlayer(NyakoSoundEvents.COIN_COLLECT, SoundCategory.MASTER, 0.7f, 1f);
 
-                NbtCompound tag = stack.getOrCreateNbt();
+                NbtComponent customData = stack.getComponents().getOrDefault(DataComponentTypes.CUSTOM_DATA, NbtComponent.DEFAULT);
+                NbtCompound tag = customData.copyNbt();
                 int copper = tag.getInt("copper");
                 int gold = tag.getInt("gold");
                 int emerald = tag.getInt("emerald");
@@ -67,6 +71,8 @@ public class BagOfCoinsItem extends Item {
                 tag.putInt("diamond", diamond);
                 tag.putInt("netherite", netherite);
 
+                stack.set(DataComponentTypes.CUSTOM_DATA, NbtComponent.of(tag));
+
                 rebalance(stack);
                 return true;
             }
@@ -76,7 +82,10 @@ public class BagOfCoinsItem extends Item {
 
     @Override
     public TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand) {
-        NbtCompound tag = user.getStackInHand(hand).getOrCreateNbt();
+        ItemStack stack = user.getStackInHand(hand);
+        NbtComponent customData = stack.getComponents().getOrDefault(DataComponentTypes.CUSTOM_DATA, NbtComponent.DEFAULT);
+
+        NbtCompound tag = customData.copyNbt();
         int copper = tag.getInt("copper");
         int gold = tag.getInt("gold");
         int emerald = tag.getInt("emerald");
@@ -87,7 +96,7 @@ public class BagOfCoinsItem extends Item {
             return super.use(world, user, hand);
         }
 
-        tag.putBoolean("using", true);
+        EMPTYING_BAG = true;
 
         ItemStack copperStack = new ItemStack(NyakoItems.COPPER_COIN);
         copperStack.setCount(copper);
@@ -110,24 +119,29 @@ public class BagOfCoinsItem extends Item {
         if (diamond   > 0) diamond   = user.getInventory().addStack(diamondStack);
         if (netherite > 0) netherite = user.getInventory().addStack(netheriteStack);
 
-        user.playSound(NyakoSoundEvents.COIN_COLLECT, SoundCategory.MASTER, 0.7f, 1f);
+        user.playSoundToPlayer(NyakoSoundEvents.COIN_COLLECT, SoundCategory.MASTER, 0.7f, 1f);
 
         tag.putInt("copper", copper);
         tag.putInt("gold", gold);
         tag.putInt("emerald", emerald);
         tag.putInt("diamond", diamond);
         tag.putInt("netherite", netherite);
-        tag.putBoolean("using", false);
 
-        return new TypedActionResult<ItemStack>(ActionResult.SUCCESS, user.getStackInHand(hand));
+        stack.set(DataComponentTypes.CUSTOM_DATA, NbtComponent.of(tag));
+
+        EMPTYING_BAG = false;
+
+        return new TypedActionResult<>(ActionResult.SUCCESS, user.getStackInHand(hand));
     }
 
     public void rebalance(ItemStack stack) {
-        NbtCompound tag = stack.getOrCreateNbt();
+        NbtComponent customData = stack.getComponents().getOrDefault(DataComponentTypes.CUSTOM_DATA, NbtComponent.DEFAULT);
+        NbtCompound tag = customData.copyNbt();
         rebalanceCoin(tag, "copper", "gold");
         rebalanceCoin(tag, "gold", "emerald");
         rebalanceCoin(tag, "emerald", "diamond");
         rebalanceCoin(tag, "diamond", "netherite");
+        stack.set(DataComponentTypes.CUSTOM_DATA, NbtComponent.of(tag));
     }
 
     public void rebalanceCoin(NbtCompound tag, String key, String nextKey) {
@@ -143,8 +157,9 @@ public class BagOfCoinsItem extends Item {
     }
 
     @Override
-    public void appendTooltip(ItemStack itemStack, World world, List<Text> tooltip, TooltipContext tooltipContext) {
-        NbtCompound tag = itemStack.getOrCreateNbt();
+    public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
+        NbtComponent customData = stack.getComponents().getOrDefault(DataComponentTypes.CUSTOM_DATA, NbtComponent.DEFAULT);
+        NbtCompound tag = customData.copyNbt();
 
         int copper = tag.getInt("copper");
         int gold = tag.getInt("gold");

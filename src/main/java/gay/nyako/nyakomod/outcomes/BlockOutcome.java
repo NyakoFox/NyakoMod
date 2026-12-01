@@ -5,7 +5,6 @@ import gay.nyako.nyakomod.outcomes.positions.OutcomePosition;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtHelper;
 import net.minecraft.registry.Registries;
 import net.minecraft.state.property.Property;
 import net.minecraft.util.Identifier;
@@ -80,7 +79,7 @@ public class BlockOutcome extends PositionedOutcome {
                 var blockEntity = context.world().getBlockEntity(newBlockPos);
                 if (blockEntity != null)
                 {
-                    blockEntity.readNbt(nbt);
+                    blockEntity.readNbt(nbt, context.registries());
                 }
             }
             context.world().updateNeighbors(newBlockPos, block);

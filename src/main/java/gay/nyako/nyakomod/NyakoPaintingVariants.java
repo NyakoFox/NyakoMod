@@ -3,27 +3,31 @@ package gay.nyako.nyakomod;
 import net.minecraft.entity.decoration.painting.PaintingVariant;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
+import net.minecraft.registry.RegistryKey;
+import net.minecraft.registry.RegistryKeys;
 import net.minecraft.util.Identifier;
 
 public class NyakoPaintingVariants {
-    public static final PaintingVariant BOBOMB = register("bobomb", new PaintingVariant(64, 64));
-    public static final PaintingVariant CREATION = register("creation", new PaintingVariant(64, 32));
-    public static final PaintingVariant MARISAD = register("marisad", new PaintingVariant(64, 64));
-    public static final PaintingVariant CHIHUAHUA = register("chihuahua", new PaintingVariant(16, 32));
-    public static final PaintingVariant JOHN_PORK = register("john_pork", new PaintingVariant(32, 64));
-    public static final PaintingVariant FUNNY_FISH = register("funny_fish", new PaintingVariant(64, 64));
-    public static final PaintingVariant SOGGY_CAT = register("soggy_cat", new PaintingVariant(64, 64));
-    public static final PaintingVariant EYE_OF_HORUS = register("eye_of_horus", new PaintingVariant(64, 64));
-    public static final PaintingVariant TWO_HANDS = register("two_hands", new PaintingVariant(64, 64));
-    public static final PaintingVariant HEDGEHOG_ECHIDNA = register("hedgehog_echidna", new PaintingVariant(64, 64));
-    public static final PaintingVariant PACK = register("pack", new PaintingVariant(16, 16));
-    public static final PaintingVariant GEOMETRY = register("geometry", new PaintingVariant(16, 16));
-    public static final PaintingVariant KNOWLEDGE = register("knowledge", new PaintingVariant(16, 32));
-    public static final PaintingVariant ROOTS = register("roots", new PaintingVariant(16, 16));
+    public static final RegistryKey<PaintingVariant> BOBOMB = of("bobomb");
+    public static final RegistryKey<PaintingVariant> CREATION = of("creation");
+    public static final RegistryKey<PaintingVariant> MARISAD = of("marisad");
+    public static final RegistryKey<PaintingVariant> CHIHUAHUA = of("chihuahua");
+    public static final RegistryKey<PaintingVariant> JOHN_PORK = of("john_pork");
+    public static final RegistryKey<PaintingVariant> FUNNY_FISH = of("funny_fish");
+    public static final RegistryKey<PaintingVariant> SOGGY_CAT = of("soggy_cat");
+    public static final RegistryKey<PaintingVariant> EYE_OF_HORUS = of("eye_of_horus");
+    public static final RegistryKey<PaintingVariant> TWO_HANDS = of("two_hands");
+    public static final RegistryKey<PaintingVariant> HEDGEHOG_ECHIDNA = of("hedgehog_echidna");
+    public static final RegistryKey<PaintingVariant> PACK = of("pack");
+    public static final RegistryKey<PaintingVariant> GEOMETRY = of("geometry");
+    public static final RegistryKey<PaintingVariant> KNOWLEDGE = of("knowledge");
+    public static final RegistryKey<PaintingVariant> ROOTS = of("roots");
 
-    private static PaintingVariant register(String id, PaintingVariant variant) {
-        return Registry.register(Registries.PAINTING_VARIANT, NyakoMod.id(id), variant);
+    public static void register() {
+        // left empty
+    };
+
+    private static RegistryKey<PaintingVariant> of(String id) {
+        return RegistryKey.of(RegistryKeys.PAINTING_VARIANT, NyakoMod.id(id));
     }
-
-    public static void register() {};
 }

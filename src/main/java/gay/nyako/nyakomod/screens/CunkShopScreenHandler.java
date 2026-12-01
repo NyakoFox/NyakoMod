@@ -4,10 +4,10 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import gay.nyako.nyakomod.CunkShop;
 import gay.nyako.nyakomod.NyakoScreenHandlers;
+import gay.nyako.nyakomod.block.codecs.GenericShopBlockData;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.ItemStack;
-import net.minecraft.network.PacketByteBuf;
 import net.minecraft.screen.ScreenHandler;
 import net.minecraft.screen.ScreenHandlerContext;
 import net.minecraft.util.Identifier;
@@ -16,17 +16,16 @@ public class CunkShopScreenHandler extends ScreenHandler {
     public final ScreenHandlerContext context;
     public Identifier shopId;
 
-    public CunkShopScreenHandler(int syncId, PlayerInventory inventory, PacketByteBuf buf) {
+    public CunkShopScreenHandler(int syncId, PlayerInventory inventory, GenericShopBlockData data) {
         this(syncId, inventory, ScreenHandlerContext.EMPTY);
-        shopId = buf.readIdentifier();
-        var length = buf.readInt();
-        var json = buf.readString(length);
+        shopId = data.shopId();
+        var json = data.string();
 
         var shopData = new ShopData(shopId);
 
         // Use GSon to parse the JSON file into a JsonObject
         JsonObject shopJson = JsonParser.parseString(json).getAsJsonObject();
-        CunkShop.loadShopModelFromJson(shopJson, shopData);
+        CunkShop.loadShopModelFromJson(shopJson, shopData, inventory.player.getWorld().getRegistryManager());
     }
 
     public CunkShopScreenHandler(int syncId, PlayerInventory inventory, ScreenHandlerContext context) {

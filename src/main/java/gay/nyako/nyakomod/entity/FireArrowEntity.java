@@ -12,15 +12,21 @@ import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
+import org.jetbrains.annotations.Nullable;
 
 public class FireArrowEntity extends PersistentProjectileEntity {
     public FireArrowEntity(EntityType<FireArrowEntity> entityType, World world) {
-        super(entityType, world, new ItemStack(NyakoItems.FIRE_ARROW));
+        super(entityType, world);
         setOnFireFor(100);
     }
 
-    public FireArrowEntity(World world, LivingEntity owner) {
-        super(NyakoEntities.FIRE_ARROW, owner, world, new ItemStack(NyakoItems.FIRE_ARROW));
+    public FireArrowEntity(World world, double x, double y, double z, ItemStack stack, @Nullable ItemStack shotFrom) {
+        super(NyakoEntities.FIRE_ARROW, x, y, z, world, stack, shotFrom);
+        setOnFireFor(100);
+    }
+
+    public FireArrowEntity(World world, LivingEntity owner, ItemStack stack, @Nullable ItemStack shotFrom) {
+        super(NyakoEntities.FIRE_ARROW, owner, world, stack, shotFrom);
         setOnFireFor(100);
     }
 
@@ -33,7 +39,7 @@ public class FireArrowEntity extends PersistentProjectileEntity {
     }
 
     @Override
-    protected ItemStack asItemStack() {
+    protected ItemStack getDefaultItemStack() {
         return new ItemStack(NyakoItems.FIRE_ARROW);
     }
 

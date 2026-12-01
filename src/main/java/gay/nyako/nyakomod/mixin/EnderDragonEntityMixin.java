@@ -1,8 +1,8 @@
 package gay.nyako.nyakomod.mixin;
 
+import gay.nyako.nyakomod.NyakoItems;
 import gay.nyako.nyakomod.access.DragonFireballEntityAccess;
 import gay.nyako.nyakomod.utils.CunkCoinUtils;
-import gay.nyako.nyakomod.NyakoItems;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ExperienceOrbEntity;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
@@ -24,10 +24,7 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldEvents;
 import org.jetbrains.annotations.Nullable;
-import org.spongepowered.asm.mixin.Final;
-import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Overwrite;
-import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.*;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.Redirect;
@@ -38,7 +35,8 @@ import java.util.Map;
 
 @Mixin(EnderDragonEntity.class)
 public abstract class EnderDragonEntityMixin extends MobEntity {
-    @Shadow @Final @Nullable private EnderDragonFight fight;
+    @Shadow
+    @Nullable private EnderDragonFight fight;
 
     @Shadow @Final public EnderDragonPart head;
 
@@ -47,9 +45,13 @@ public abstract class EnderDragonEntityMixin extends MobEntity {
     @Shadow public abstract boolean damagePart(EnderDragonPart part, DamageSource source, float amount);
 
     @Shadow @Final private EnderDragonPart body;
+    @Unique
     int attack = -1;
+    @Unique
     int attackTimer = 20 * 30;
+    @Unique
     boolean wasPerched = false;
+    @Unique
     PlayerEntity target = null;
 
     protected EnderDragonEntityMixin(EntityType<? extends MobEntity> entityType, World world) {
@@ -61,6 +63,7 @@ public abstract class EnderDragonEntityMixin extends MobEntity {
         this.setCustomName(Text.literal("Jender Jragon"));
     }
 
+    @Unique
     private PlayerEntity pickTarget() {
         if (this.getPhaseManager().getCurrent().isSittingOrHovering()) {
             // If the dragon is sitting or hovering, randomly pick players who aren't within 16 blocks,
@@ -128,13 +131,12 @@ public abstract class EnderDragonEntityMixin extends MobEntity {
 
     /**
      * @author NyakoFox
-     * @reason If explosive, drop coins
      */
     @Override
     public boolean damage(DamageSource source, float amount) {
         if (!this.getWorld().isClient) {
             if ((source.isOf(DamageTypes.EXPLOSION) || source.isOf(DamageTypes.PLAYER_EXPLOSION)) && amount >= 0.01f) {
-                for (int i = 0; i < this.random.nextBetween(1, 4); i++) {
+                for (int i = 0; i < this.random.nextBetween(16, 32); i++) {
                     var stack = dropStack(new ItemStack(NyakoItems.COPPER_COIN, 2));
                     if (stack != null) {
                         stack.setVelocity(stack.getVelocity().multiply(0.5, 0.5, 0.5));
@@ -151,6 +153,7 @@ public abstract class EnderDragonEntityMixin extends MobEntity {
         return false;
     }
 
+    @Unique
     private void onAttackChanged() {
         switch (this.attack) {
             case 0:
@@ -173,10 +176,10 @@ public abstract class EnderDragonEntityMixin extends MobEntity {
                     var y = pos.y + 64 + (i * 2);
                     var z = pos.z + radius * MathHelper.sin((float) Math.toRadians(angle * i));
 
-                    var fireball = new DragonFireballEntity(getWorld(), this, 0, (target.getBodyY(0.5) - y * 0.5), 0);
-                    fireball.setVelocity(0, 0, 0);
+                    var fireball = new DragonFireballEntity(getWorld(), this, new Vec3d(0, (target.getBodyY(0.5) - y * 0.5), 0));
+                    //fireball.setVelocity(0, 0, 0);
                     fireball.refreshPositionAndAngles(x, y, z, 0.0f, 0.0f);
-                    ((DragonFireballEntityAccess) fireball).setFromAttack(true);
+                    ((DragonFireballEntityAccess) fireball).nyakoMod$setFromAttack(true);
                     getWorld().spawnEntity(fireball);
                 }
                 break;
@@ -222,9 +225,9 @@ public abstract class EnderDragonEntityMixin extends MobEntity {
                     directionY *= 0.5;
                     directionZ *= 0.5;
 
-                    DragonFireballEntity dragonFireballEntity = new DragonFireballEntity(this.getWorld(), this, directionX, directionY, directionZ);
+                    DragonFireballEntity dragonFireballEntity = new DragonFireballEntity(this.getWorld(), this, new Vec3d(directionX, directionY, directionZ));
                     dragonFireballEntity.refreshPositionAndAngles(spawnX, spawnY, spawnZ, 0.0f, 0.0f);
-                    ((DragonFireballEntityAccess) dragonFireballEntity).setFromAttack(true);
+                    ((DragonFireballEntityAccess) dragonFireballEntity).nyakoMod$setFromAttack(true);
                     this.getWorld().spawnEntity(dragonFireballEntity);
                 }
                 break;
@@ -247,9 +250,9 @@ public abstract class EnderDragonEntityMixin extends MobEntity {
                         directionY *= 0.5;
                         directionZ *= 0.5;
 
-                        DragonFireballEntity dragonFireballEntity = new DragonFireballEntity(this.getWorld(), this, directionX, directionY, directionZ);
+                        DragonFireballEntity dragonFireballEntity = new DragonFireballEntity(this.getWorld(), this, new Vec3d(directionX, directionY, directionZ));
                         dragonFireballEntity.refreshPositionAndAngles(spawnX, spawnY, spawnZ, 0.0f, 0.0f);
-                        ((DragonFireballEntityAccess) dragonFireballEntity).setFromAttack(true);
+                        ((DragonFireballEntityAccess) dragonFireballEntity).nyakoMod$setFromAttack(true);
                         this.getWorld().spawnEntity(dragonFireballEntity);
                     }
                 }

@@ -1,20 +1,10 @@
 package gay.nyako.nyakomod.entity.goal;
 
-import dev.emi.trinkets.api.TrinketsApi;
-import gay.nyako.nyakomod.NyakoMod;
 import gay.nyako.nyakomod.entity.PetEntity;
 import gay.nyako.nyakomod.item.PetSummonItem;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.LeavesBlock;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.goal.Goal;
-import net.minecraft.entity.ai.pathing.*;
-import net.minecraft.item.ItemStack;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.WorldView;
-
-import java.util.EnumSet;
 
 public class DespawnPetGoal
         extends Goal {

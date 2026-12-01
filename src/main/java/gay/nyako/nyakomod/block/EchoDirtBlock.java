@@ -2,8 +2,9 @@ package gay.nyako.nyakomod.block;
 
 import com.mojang.serialization.MapCodec;
 import gay.nyako.nyakomod.NyakoBlocks;
-import net.minecraft.block.*;
-import net.minecraft.registry.tag.BlockTags;
+import net.minecraft.block.Block;
+import net.minecraft.block.BlockState;
+import net.minecraft.block.Fertilizable;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.random.Random;

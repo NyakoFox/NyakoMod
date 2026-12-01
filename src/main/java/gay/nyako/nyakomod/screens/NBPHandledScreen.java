@@ -2,6 +2,7 @@ package gay.nyako.nyakomod.screens;
 
 import gay.nyako.nyakomod.NyakoMod;
 import gay.nyako.nyakomod.NyakoNetworking;
+import gay.nyako.nyakomod.networking.NoteBlockPlusPayload;
 import io.wispforest.owo.ui.base.BaseUIModelHandledScreen;
 import io.wispforest.owo.ui.base.BaseUIModelScreen;
 import io.wispforest.owo.ui.component.ButtonComponent;
@@ -9,13 +10,10 @@ import io.wispforest.owo.ui.container.FlowLayout;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
-import net.minecraft.network.PacketByteBuf;
 import net.minecraft.text.Text;
-import net.minecraft.util.Identifier;
 
 public class NBPHandledScreen extends BaseUIModelHandledScreen<FlowLayout, NBPScreenHandler> {
     public FlowLayout layout;
@@ -37,20 +35,12 @@ public class NBPHandledScreen extends BaseUIModelHandledScreen<FlowLayout, NBPSc
 
         urlElement.setMaxLength(250);
 
-
-
-
-
         submitButton.onPress(button -> {
             var value = urlElement.getText();
 
 
             if (value.startsWith("https://") && (value.endsWith(".abc"))) {
-                var buf = PacketByteBufs.create();
-                buf.writeBlockPos(handler.blockPos);
-                buf.writeString(value);
-
-                ClientPlayNetworking.send(NyakoNetworking.NOTE_BLOCK_PLUS_SAVE, buf);
+                ClientPlayNetworking.send(new NoteBlockPlusPayload(handler.blockPos, value));
 
                 MinecraftClient.getInstance().setScreen(null);
             }

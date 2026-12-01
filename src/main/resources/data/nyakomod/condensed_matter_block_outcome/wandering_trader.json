@@ -1,0 +1,12 @@
+{
+	"outcomes": [
+		{
+			"type": "nyakomod:entity",
+			"entity": "minecraft:wandering_trader",
+			"nbt": "{active_effects:[{id:slow_falling,duration:80,amplifier:2}]}",
+			"position": {
+				"offset": [0, 20, 0]
+			}
+		}
+	]
+}

@@ -8,7 +8,6 @@ import net.minecraft.text.HoverEvent;
 import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
-import org.apache.logging.log4j.core.tools.picocli.CommandLine;
 
 import java.util.HashMap;
 import java.util.UUID;

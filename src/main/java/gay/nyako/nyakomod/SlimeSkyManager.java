@@ -8,13 +8,14 @@ import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.mob.SlimeEntity;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.world.PersistentState;
 
 public class SlimeSkyManager extends PersistentState {
 
     public static PersistentState.Type<SlimeSkyManager> getPersistentStateType(ServerWorld world) {
-        return new PersistentState.Type<SlimeSkyManager>(SlimeSkyManager::new, SlimeSkyManager::new, DataFixTypes.SAVED_DATA_RAIDS);
+        return new PersistentState.Type<>(SlimeSkyManager::new, SlimeSkyManager::new, DataFixTypes.SAVED_DATA_RAIDS);
     }
 
     public enum SlimeSkyState {
@@ -28,13 +29,13 @@ public class SlimeSkyManager extends PersistentState {
 
     public SlimeSkyManager() {}
 
-    public SlimeSkyManager(NbtCompound nbt) {
+    public SlimeSkyManager(NbtCompound nbt, RegistryWrapper.WrapperLookup registryLookup) {
         stateLength = nbt.getLong("stateLength");
         state = SlimeSkyState.valueOf(nbt.getString("state"));
     }
 
     @Override
-    public NbtCompound writeNbt(NbtCompound nbt) {
+    public NbtCompound writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registryLookup) {
         nbt.putLong("stateLength", stateLength);
         nbt.putString("state", state.name());
         return nbt;

@@ -1,0 +1,8 @@
+{
+  "sound_event": "nyakomod:music_disc.iceman",
+  "description": {
+    "translate": "jukebox_song.nyakomod.music_disc_iceman"
+  },
+  "length_in_seconds": 196,
+  "comparator_output": 12
+}

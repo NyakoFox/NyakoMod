@@ -5,6 +5,7 @@ import gay.nyako.nyakomod.outcomes.fields.OutcomeField;
 import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.registry.Registries;
+import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.util.Identifier;
 
 public class EffectOutcome extends CondensedMatterOutcome {
@@ -34,12 +35,12 @@ public class EffectOutcome extends CondensedMatterOutcome {
 
     @Override
     public void apply(OutcomeContext context) {
-        StatusEffect effect = Registries.STATUS_EFFECT.get(this.effect.get(context));
-        if (effect == null)
+        var effect = Registries.STATUS_EFFECT.getEntry(this.effect.get(context));
+        if (effect.isEmpty())
         {
             return;
         }
 
-        context.player().addStatusEffect(new StatusEffectInstance(effect, duration.get(context), amplifier.get(context), true, showParticles, showIcon));
+        context.player().addStatusEffect(new StatusEffectInstance(effect.get(), duration.get(context), amplifier.get(context), true, showParticles, showIcon));
     }
 }

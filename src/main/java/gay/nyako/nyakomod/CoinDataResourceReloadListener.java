@@ -5,7 +5,6 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import gay.nyako.nyakomod.data.CunkCoinData;
 import gay.nyako.nyakomod.data.CunkCoinDataValues;
-import gay.nyako.nyakomod.screens.ShopEntries;
 import net.fabricmc.fabric.api.resource.SimpleSynchronousResourceReloadListener;
 import net.minecraft.resource.ResourceManager;
 import net.minecraft.util.Identifier;
@@ -15,18 +14,18 @@ import java.io.InputStreamReader;
 public class CoinDataResourceReloadListener implements SimpleSynchronousResourceReloadListener {
     @Override
     public Identifier getFabricId() {
-        return NyakoMod.id("coin_values");
+        return NyakoMod.id("coin_value");
     }
 
     @Override
     public void reload(ResourceManager manager) {
         CunkCoinDataValues.clear();
 
-        manager.findResources("coin_values", identifier -> identifier.getPath().endsWith(".json")).forEach((resourceId, resource) -> {
+        manager.findResources("coin_value", identifier -> identifier.getPath().endsWith(".json")).forEach((resourceId, resource) -> {
             try {
-                var entityId = new Identifier(
+                var entityId = Identifier.of(
                         resourceId.getNamespace(),
-                        resourceId.getPath().substring(12, resourceId.getPath().length() - 5)
+                        resourceId.getPath().substring(11, resourceId.getPath().length() - 5)
                 );
 
                 // Use GSon to parse the JSON file into a JsonObject

@@ -1,9 +1,13 @@
 package gay.nyako.nyakomod.entity;
 
 import gay.nyako.nyakomod.NyakoClientMod;
+import gay.nyako.nyakomod.NyakoComponents;
 import gay.nyako.nyakomod.NyakoEntities;
+import gay.nyako.nyakomod.components.PetSpriteComponent;
 import gay.nyako.nyakomod.entity.goal.DespawnPetGoal;
 import gay.nyako.nyakomod.entity.goal.PetFollowOwnerGoal;
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.NbtComponent;
 import net.minecraft.entity.EntityDimensions;
 import net.minecraft.entity.EntityPose;
 import net.minecraft.entity.EntityType;
@@ -60,33 +64,35 @@ public class PetSpriteEntity extends PetEntity {
         pet.setOwnerUuid(entity.getUuid());
         pet.setPosition(entity.getX(), entity.getY(), entity.getZ());
         pet.setInvulnerable(true);
-        var nbt = stack.getOrCreateNbt();
-        if (nbt.contains("custom_sprite")) {
-            pet.setCustomSprite(nbt.getString("custom_sprite"));
+
+        PetSpriteComponent component = stack.getOrDefault(NyakoComponents.PET_SPRITE, PetSpriteComponent.DEFAULT);
+
+        if (!component.url().isBlank()) {
+            pet.setCustomSprite(component.url());
         }
-        if (nbt.contains("pet_size")) {
-            pet.setPetSize(nbt.getFloat("pet_size"));
+
+        if (component.size() > 0) {
+            pet.setPetSize(component.size());
+        } else {
+            pet.setPetSize(2f);
         }
-        if (nbt.contains("still")) {
-            pet.setStill(nbt.getBoolean("still"));
-            if (pet.isStill())
-            {
-                //pet.goalSelector.clear(new Predicate);
-                for (var goal : pet.goalSelector.getGoals()) {
-                    pet.goalSelector.remove(goal);
-                }
-                pet.goalSelector.add(1, new LookAtEntityGoal(pet, PlayerEntity.class, 8.0f));
-                pet.goalSelector.add(0, new DespawnPetGoal(pet));
+
+        if (component.still()) {
+            pet.setStill(true);
+            for (var goal : pet.goalSelector.getGoals()) {
+                pet.goalSelector.remove(goal);
             }
+            pet.goalSelector.add(1, new LookAtEntityGoal(pet, PlayerEntity.class, 8.0f));
+            pet.goalSelector.add(0, new DespawnPetGoal(pet));
         }
 
         return pet;
     }
 
     @Override
-    public EntityDimensions getDimensions(EntityPose pose) {
+    protected EntityDimensions getBaseDimensions(EntityPose pose) {
         var size = getPetSize();
-        return super.getDimensions(pose).scaled(1f, size);
+        return super.getBaseDimensions(pose).scaled(1f, size);
     }
 
     @Override
@@ -95,11 +101,11 @@ public class PetSpriteEntity extends PetEntity {
     }
 
     @Override
-    protected void initDataTracker() {
-        super.initDataTracker();
-        this.dataTracker.startTracking(TEXTURE_URL, "");
-        this.dataTracker.startTracking(PET_SIZE, 2f);
-        this.dataTracker.startTracking(STILL, false);
+    protected void initDataTracker(DataTracker.Builder builder) {
+        super.initDataTracker(builder);
+        builder.add(TEXTURE_URL, "");
+        builder.add(PET_SIZE, 2f);
+        builder.add(STILL, false);
     }
 
     @Override
@@ -139,7 +145,11 @@ public class PetSpriteEntity extends PetEntity {
         if (getWorld().isClient() && customSprite != null) {
             customTextureId = null;
             if (!customSprite.isEmpty()) {
-                (new Thread(() -> customTextureId = NyakoClientMod.downloadSprite(customSprite))).start();
+                NyakoClientMod.downloadSprite(customSprite).thenAccept(downloadedIdentifier -> {
+                    if (customSprite.equals(getCustomSprite())) {
+                        customTextureId = downloadedIdentifier;
+                    }
+                });
             }
         }
     }
@@ -171,10 +181,5 @@ public class PetSpriteEntity extends PetEntity {
         }
 
         super.onTrackedDataSet(data);
-    }
-
-    @Override
-    public EntityView method_48926() {
-        return getWorld();
     }
 }

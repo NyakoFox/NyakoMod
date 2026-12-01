@@ -1,0 +1,33 @@
+{
+  "parent": "nyakomod:nyakomod/horse_milked",
+  "criteria": {
+    "inventory_changed": {
+      "conditions": {
+        "items": [
+          {
+            "items": "nyakomod:dragon_milk_bucket"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "Milk the Jender Jragon"
+    },
+    "frame": "goal",
+    "hidden": true,
+    "icon": {
+      "count": 1,
+      "id": "nyakomod:dragon_milk_bucket"
+    },
+    "title": "Mommy Milked"
+  },
+  "requirements": [
+    [
+      "inventory_changed"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

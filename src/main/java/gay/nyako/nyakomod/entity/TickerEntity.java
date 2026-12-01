@@ -81,8 +81,8 @@ public class TickerEntity extends Entity {
     }
 
     @Override
-    protected void initDataTracker() {
-        getDataTracker().startTracking(SPEED, 1);
+    protected void initDataTracker(DataTracker.Builder builder) {
+        builder.add(SPEED, 1);
     }
 
     @Override

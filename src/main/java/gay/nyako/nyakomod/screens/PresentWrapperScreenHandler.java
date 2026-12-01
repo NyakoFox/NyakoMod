@@ -3,6 +3,7 @@ package gay.nyako.nyakomod.screens;
 import gay.nyako.nyakomod.NyakoItems;
 import gay.nyako.nyakomod.NyakoScreenHandlers;
 import gay.nyako.nyakomod.item.PresentItem;
+import net.minecraft.component.DataComponentTypes;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.inventory.CraftingResultInventory;
@@ -148,7 +149,7 @@ public class PresentWrapperScreenHandler extends ScreenHandler {
             }
         }
 
-        newStack.setCustomName(Text.of("Present (Filled)"));
+        newStack.set(DataComponentTypes.CUSTOM_NAME, Text.of("Present (Filled)"));
         newStack.setCount(1);
 
         output.setStack(0, newStack);

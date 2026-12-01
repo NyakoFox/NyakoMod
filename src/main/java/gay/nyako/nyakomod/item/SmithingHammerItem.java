@@ -1,10 +1,11 @@
 package gay.nyako.nyakomod.item;
 
 import net.minecraft.block.*;
+import net.minecraft.entity.EquipmentSlot;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemUsageContext;
-import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.sound.BlockSoundGroup;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
@@ -25,7 +26,7 @@ public class SmithingHammerItem extends Item {
         if (playerEntity == null) return ActionResult.PASS;
         if (hitBlock(world, context.getBlockPos(), playerEntity)) {
             world.playSound(playerEntity, playerEntity.getBlockPos(), SoundEvents.BLOCK_SMITHING_TABLE_USE, SoundCategory.PLAYERS, 1.0f, 1.0f);
-            stack.damage(1, playerEntity, player -> playerEntity.sendToolBreakStatus(context.getHand()));
+            stack.damage(1, playerEntity, LivingEntity.getSlotForHand(context.getHand()));
 
             return ActionResult.SUCCESS;
         }

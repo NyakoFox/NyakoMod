@@ -2,7 +2,6 @@ package gay.nyako.nyakomod.item;
 
 import gay.nyako.nyakomod.NyakoMod;
 import gay.nyako.nyakomod.NyakoToolMaterials;
-import net.fabricmc.fabric.api.item.v1.FabricItemSettings;
 import net.minecraft.advancement.criterion.Criteria;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
@@ -17,8 +16,8 @@ import net.minecraft.util.UseAction;
 import net.minecraft.world.World;
 
 public class PiamondDickaxeItem extends PickaxeItem {
-    public PiamondDickaxeItem(NyakoToolMaterials nyakoToolMaterials, int i, float v, FabricItemSettings fabricItemSettings) {
-        super(nyakoToolMaterials, i, v, fabricItemSettings);
+    public PiamondDickaxeItem(NyakoToolMaterials nyakoToolMaterials, Item.Settings settings) {
+        super(nyakoToolMaterials, settings);
     }
 
     @Override
@@ -46,7 +45,7 @@ public class PiamondDickaxeItem extends PickaxeItem {
     }
 
     @Override
-    public int getMaxUseTime(ItemStack stack) {
+    public int getMaxUseTime(ItemStack stack, LivingEntity user) {
         return 32;
     }
 

@@ -1,7 +1,5 @@
 package gay.nyako.nyakomod.item;
 
-import net.fabricmc.fabric.api.dimension.v1.FabricDimensions;
-import net.fabricmc.fabric.api.item.v1.FabricItemSettings;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -16,7 +14,7 @@ import net.minecraft.world.TeleportTarget;
 import net.minecraft.world.World;
 
 public class RodOfDiscordItem extends Item {
-    public RodOfDiscordItem(FabricItemSettings settings) {
+    public RodOfDiscordItem(Item.Settings settings) {
         super(settings);
     }
 
@@ -28,10 +26,12 @@ public class RodOfDiscordItem extends Item {
         double x = Math.round(result.getPos().getX()) - 0.5f;
         double y = Math.round(result.getPos().getY());
         double z = Math.round(result.getPos().getZ()) - 0.5f;
+
         if (!world.isClient()) {
-            FabricDimensions.teleport(user, (ServerWorld) user.getWorld(), new TeleportTarget(new Vec3d(x, y, z), user.getVelocity(), user.getYaw(), user.getPitch()));
+            TeleportTarget target = new TeleportTarget((ServerWorld) user.getWorld(), new Vec3d(x, y, z), user.getVelocity(), user.getYaw(), user.getPitch(), TeleportTarget.NO_OP);
+            user.teleportTo(target);
         }
-        //user.requestTeleportAndDismount(x, y, z);
+
         world.playSound(x, y, z, SoundEvents.ENTITY_ENDERMAN_TELEPORT, SoundCategory.PLAYERS, 1.0f, 1.0f, true);
 
         user.getItemCooldownManager().set(this, 30);

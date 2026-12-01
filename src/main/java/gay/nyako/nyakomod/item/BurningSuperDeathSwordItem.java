@@ -1,14 +1,14 @@
 package gay.nyako.nyakomod.item;
 
-import net.fabricmc.fabric.api.item.v1.FabricItemSettings;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.SwordItem;
 import net.minecraft.item.ToolMaterials;
 
 public class BurningSuperDeathSwordItem extends SwordItem {
-    public BurningSuperDeathSwordItem(FabricItemSettings settings) {
-        super(ToolMaterials.NETHERITE, 3, -2.4f, settings);
+    public BurningSuperDeathSwordItem(Item.Settings settings) {
+        super(ToolMaterials.NETHERITE, settings);
     }
 
     @Override

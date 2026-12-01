@@ -1,16 +1,19 @@
 package gay.nyako.nyakomod.item;
 
+import gay.nyako.nyakomod.NyakoComponents;
 import gay.nyako.nyakomod.NyakoEntities;
+import gay.nyako.nyakomod.components.TimeStoredComponent;
+import gay.nyako.nyakomod.entity.TickerEntity;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockEntityProvider;
 import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.client.item.TooltipContext;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.ItemUsageContext;
+import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
@@ -23,8 +26,6 @@ import net.minecraft.world.World;
 
 import java.util.List;
 import java.util.Optional;
-
-import gay.nyako.nyakomod.entity.TickerEntity;
 
 public class TimeInABottleItem extends Item {
 
@@ -48,8 +49,7 @@ public class TimeInABottleItem extends Item {
 
         if (blockEntityProvider.getTicker(blockEntity.getWorld(),blockEntity.getCachedState(),blockEntity.getType()) == null) return ActionResult.PASS;
 
-        NbtCompound tag = stack.getOrCreateNbt();
-        int timeStored = tag.getInt("timeStored");
+        int timeStored = stack.getOrDefault(NyakoComponents.TIME_STORED, TimeStoredComponent.DEFAULT).ticks();
 
         Optional<TickerEntity> tickersInBlock = world.getNonSpectatingEntities(TickerEntity.class, new Box(pos).shrink(0.2, 0.2, 0.2)).stream().findFirst();
 
@@ -62,7 +62,7 @@ public class TimeInABottleItem extends Item {
             }
             speed++;
             ticker.setSpeed(speed);
-            tag.putInt("timeStored", timeStored - (600 * speed));
+            stack.set(NyakoComponents.TIME_STORED, new TimeStoredComponent(timeStored - (600 * speed)));
             switch (speed) {
                 case 2:
                     world.playSound(null, pos, SoundEvents.BLOCK_NOTE_BLOCK_HARP.value(), SoundCategory.BLOCKS, 0.5F, 0.793701F);
@@ -84,7 +84,8 @@ public class TimeInABottleItem extends Item {
         if (timeStored < 600) {
             return ActionResult.PASS;
         }
-        tag.putInt("timeStored", timeStored - 600);
+
+        stack.set(NyakoComponents.TIME_STORED, new TimeStoredComponent(timeStored - 600));
 
         NyakoEntities.TICKER.spawn((ServerWorld) world, pos, SpawnReason.TRIGGERED);
 
@@ -98,17 +99,18 @@ public class TimeInABottleItem extends Item {
         if (!(entity instanceof PlayerEntity)) return;
 
         if (world.getTime() % 20 == 0) {
-            NbtCompound tag = stack.getOrCreateNbt();
-            if (tag.getInt("timeStored") < 622080000) {
-                tag.putInt("timeStored", tag.getInt("timeStored") + 20);
+            int timeStored = stack.getOrDefault(NyakoComponents.TIME_STORED, TimeStoredComponent.DEFAULT).ticks();
+            if (timeStored < 622080000) {
+                stack.set(NyakoComponents.TIME_STORED, new TimeStoredComponent(timeStored + 20));
             }
         }
     }
 
     @Override
-    public void appendTooltip(ItemStack itemStack, World world, List<Text> tooltip, TooltipContext tooltipContext) {
-        NbtCompound tag = itemStack.getOrCreateNbt();
-        int storedSeconds = tag.getInt("timeStored") / 20;
+    public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
+        int ticks = stack.getOrDefault(NyakoComponents.TIME_STORED, TimeStoredComponent.DEFAULT).ticks();
+
+        int storedSeconds = ticks / 20;
 
         int hours = storedSeconds / 3600;
         int minutes = (storedSeconds % 3600) / 60;

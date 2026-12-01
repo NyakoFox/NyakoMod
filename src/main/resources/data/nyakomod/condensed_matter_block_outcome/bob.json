@@ -1,0 +1,16 @@
+{
+	"outcomes": [
+		{
+			"type": "nyakomod:entity",
+			"entity": "minecraft:zombie",
+			"nbt": "{BossBar:1b,CunkCoinMultiplier:250f,CustomName:'[{\"text\":\"Bob\",\"color\":\"#ffe014\"}]',CustomNameVisible:1b,Health:100,PersistenceRequired:1b,Silent:1b,attributes:[{id:\"generic.max_health\",base:100f},{id:\"generic.follow_range\",base:64f}],HandItems:[{id:netherite_sword,components:{enchantments:{levels:{fire_aspect:2,knockback:2,sharpness:3}}}},{}],HandDropChances:[0f,0f],ArmorItems:[{id:netherite_boots},{id:netherite_leggings},{id:netherite_chestplate},{id:netherite_helmet}],ArmorDropChances:[0f,0f,0f,0f]}"
+		},
+		{
+			"type": "nyakomod:sound",
+			"sound": "minecraft:entity.wither.spawn",
+			"position": {
+				"type": "nyakomod:player"
+			}
+		}
+	]
+}

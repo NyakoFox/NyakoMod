@@ -1,9 +1,11 @@
 package gay.nyako.nyakomod.item;
 
-import net.minecraft.client.item.TooltipContext;
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.ContainerComponent;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -15,30 +17,26 @@ import net.minecraft.util.Hand;
 import net.minecraft.util.TypedActionResult;
 import net.minecraft.world.World;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class PresentItem extends Item {
 
     public PresentItem(Settings settings) {
-        super(settings);
+        super(settings.component(DataComponentTypes.CONTAINER, ContainerComponent.DEFAULT));
     }
 
-    public static void addToPresent(ItemStack bundle, ItemStack stack) {
-        if (stack.isEmpty() || !stack.getItem().canBeNested()) {
+    public static void addToPresent(ItemStack present, ItemStack newStack) {
+        if (newStack.isEmpty() || !newStack.getItem().canBeNested()) {
             return;
         }
 
-        NbtCompound nbtCompound = bundle.getOrCreateNbt();
-        if (!nbtCompound.contains("Items")) {
-            nbtCompound.put("Items", new NbtList());
-        }
+        ContainerComponent component = present.getOrDefault(DataComponentTypes.CONTAINER, ContainerComponent.DEFAULT);
+        ArrayList<ItemStack> items = new ArrayList<>(component.streamNonEmpty().toList());
 
-        NbtList nbtList = nbtCompound.getList("Items", 10);
+        items.add(newStack.copy());
 
-        ItemStack nbtCompound2 = stack.copy();
-        NbtCompound itemStack = new NbtCompound();
-        nbtCompound2.writeNbt(itemStack);
-        nbtList.add(0, itemStack);
+        present.set(DataComponentTypes.CONTAINER, ContainerComponent.fromStacks(items));
     }
 
     @Override
@@ -50,7 +48,7 @@ public class PresentItem extends Item {
     public TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand) {
         ItemStack itemStack = user.getStackInHand(hand);
         if (world.isClient()) return TypedActionResult.success(itemStack);
-        user.playSound(SoundEvents.ENTITY_ITEM_PICKUP, SoundCategory.MASTER, 0.2f, ((user.getRandom().nextFloat() - user.getRandom().nextFloat()) * 0.7f + 1.0f) * 2.0f);
+        user.playSoundToPlayer(SoundEvents.ENTITY_ITEM_PICKUP, SoundCategory.MASTER, 0.2f, ((user.getRandom().nextFloat() - user.getRandom().nextFloat()) * 0.7f + 1.0f) * 2.0f);
 
         user.setStackInHand(hand, ItemStack.EMPTY);
 
@@ -60,22 +58,19 @@ public class PresentItem extends Item {
     }
 
     private static void dropAllItems(ItemStack stack, PlayerEntity player) {
-        NbtCompound nbtCompound = stack.getOrCreateNbt();
-        if (player instanceof ServerPlayerEntity) {
-            NbtList nbtList = nbtCompound.getList("Items", 10);
-            for (int i = 0; i < nbtList.size(); ++i) {
-                NbtCompound nbtCompound2 = nbtList.getCompound(i);
-                ItemStack itemStack = ItemStack.fromNbt(nbtCompound2);
-                if (!player.giveItemStack(itemStack)) {
-                    player.dropItem(itemStack, true);
-                }
+        ContainerComponent component = stack.getOrDefault(DataComponentTypes.CONTAINER, ContainerComponent.DEFAULT);
+
+        component.iterateNonEmpty().forEach(itemStack -> {
+            if (!player.giveItemStack(itemStack)) {
+                player.dropItem(itemStack, true);
             }
-        }
-        stack.removeSubNbt("Items");
+        });
+
+        stack.remove(DataComponentTypes.CONTAINER);
     }
 
     @Override
-    public void appendTooltip(ItemStack itemStack, World world, List<Text> tooltip, TooltipContext tooltipContext) {
+    public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
         tooltip.add(Text.literal("§7§oRight-click to open this present!"));
     }
 }

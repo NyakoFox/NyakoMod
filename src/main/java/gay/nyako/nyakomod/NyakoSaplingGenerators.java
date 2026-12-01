@@ -1,7 +1,6 @@
 package gay.nyako.nyakomod;
 
 import net.minecraft.block.SaplingGenerator;
-import net.minecraft.world.gen.feature.TreeConfiguredFeatures;
 
 import java.util.Optional;
 

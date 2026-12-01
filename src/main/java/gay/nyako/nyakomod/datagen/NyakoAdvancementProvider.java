@@ -3,11 +3,12 @@ package gay.nyako.nyakomod.datagen;
 import com.google.common.collect.Lists;
 import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricAdvancementProvider;
-import net.minecraft.advancement.Advancement;
 import net.minecraft.advancement.AdvancementEntry;
+import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.util.Util;
 
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
 
 public class NyakoAdvancementProvider extends FabricAdvancementProvider {
@@ -16,12 +17,12 @@ public class NyakoAdvancementProvider extends FabricAdvancementProvider {
         list.add(new NyakoAdvancementsGenerator());
     });
 
-    public NyakoAdvancementProvider(FabricDataOutput output) {
-        super(output);
+    public NyakoAdvancementProvider(FabricDataOutput output, CompletableFuture<RegistryWrapper.WrapperLookup> registryLookup) {
+        super(output, registryLookup);
     }
 
     @Override
-    public void generateAdvancement(Consumer<AdvancementEntry> consumer) {
+    public void generateAdvancement(RegistryWrapper.WrapperLookup registryLookup, Consumer<AdvancementEntry> consumer) {
         generators.forEach(i -> i.accept(consumer));
     }
 }

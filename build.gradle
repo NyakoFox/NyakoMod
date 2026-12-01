@@ -1,13 +1,13 @@
 plugins {
-	id 'fabric-loom' version '1.11-SNAPSHOT'
+	id 'fabric-loom' version '1.19-SNAPSHOT'
 	id 'maven-publish'
-	id 'com.github.johnrengelman.shadow' version '7.0.0'
+	id 'com.gradleup.shadow' version '9.5.0'
 }
 
-sourceCompatibility = JavaVersion.VERSION_17
-targetCompatibility = JavaVersion.VERSION_17
+base {
+	archivesName = project.archives_base_name
+}
 
-archivesBaseName = project.archives_base_name
 version = project.mod_version
 group = project.maven_group
 
@@ -21,11 +21,21 @@ sourceSets {
 	}
 }
 
+def mixinAgent = configurations.compileClasspath.incoming.files
+
 loom {
 	accessWidenerPath = file("src/main/resources/nyakomod.accesswidener")
 
 	runs {
-		// This adds a new gradle task that runs the datagen API: "gradlew runDatagenClient"
+		client {
+			jvmArguments.add(mixinAgent.elements.map { files ->
+				def agent = files.find { it.asFile.name.contains("sponge-mixin") }
+				agent != null ? "-javaagent:${agent.asFile.absolutePath}" : null
+			}.filter { it != null })
+
+			jvmArguments.add("-XX:+AllowEnhancedClassRedefinition")
+		}
+
 		datagenClient {
 			inherit client
 			name "Data Generation"
@@ -69,7 +79,6 @@ dependencies {
 	modImplementation("net.fabricmc.fabric-api:fabric-api:${project.fabric_version}")
 	modImplementation('me.lucko:fabric-permissions-api:0.1-SNAPSHOT')
 
-	modImplementation("maven.modrinth:stacc-api:${stacc_version}")
 	modImplementation(include("eu.pb4:placeholder-api:${placeholder_api_version}"))
 
 	// Trinkets
@@ -85,7 +94,7 @@ dependencies {
 	modImplementation("io.wispforest:owo-lib:${owo_version}")
 	annotationProcessor "io.wispforest:owo-lib:${owo_version}"
 	shadow(implementation('org.json:json:20220320'))
-	modImplementation(include("io.github.tropheusj:milk-lib:${milklib_version}"))
+	modImplementation(include("maven.modrinth:milk-lib:${milklib_version}"))
 
 	// Only include in dev environment:
 	modRuntimeOnly("maven.modrinth:here-be-no-dragons:1.0.0")
@@ -123,10 +132,13 @@ tasks.withType(JavaCompile).configureEach {
 	it.options.encoding = "UTF-8"
 
 	// Minecraft 1.18 upwards uses Java 17.
-	it.options.release = 17
+	it.options.release = 25
 }
 
 java {
+	sourceCompatibility = JavaVersion.VERSION_25
+	targetCompatibility = JavaVersion.VERSION_25
+
 	// Loom will automatically attach sourcesJar to a RemapSourcesJar task and to the "build" task
 	// if it is present.
 	// If you remove this line, sources will not be generated.
@@ -135,7 +147,7 @@ java {
 
 jar {
 	from("LICENSE") {
-		rename { "${it}_${project.archivesBaseName}"}
+		rename { "${it}_${project.archives_base_name}"}
 	}
 }
 

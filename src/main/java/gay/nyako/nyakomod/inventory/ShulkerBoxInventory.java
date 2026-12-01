@@ -1,6 +1,7 @@
 package gay.nyako.nyakomod.inventory;
 
-import gay.nyako.nyakomod.NyakoMod;
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.ContainerComponent;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.inventory.Inventories;
 import net.minecraft.inventory.SimpleInventory;
@@ -10,8 +11,8 @@ import net.minecraft.nbt.NbtElement;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.collection.DefaultedList;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.World;
+
+import java.util.Arrays;
 
 public class ShulkerBoxInventory extends SimpleInventory {
     public final ItemStack itemStack;
@@ -34,32 +35,25 @@ public class ShulkerBoxInventory extends SimpleInventory {
     }
 
     public static ItemStack[] getContents(ItemStack stack) {
-        var nbt = stack.getSubNbt(NBT_TAG);
+        ContainerComponent component = stack.get(DataComponentTypes.CONTAINER);
 
-        var contents = defaultContents();
+        DefaultedList<ItemStack> contents = defaultContents();
 
-        if (nbt != null && hasItemsNbt(nbt)) {
-            Inventories.readNbt(nbt, contents);
+        if (component != null) {
+            component.copyTo(contents);
         }
 
-        return contents.toArray(new ItemStack[SIZE]);
+        return contents.toArray(new ItemStack[0]);
     }
 
     @Override
     public void markDirty() {
-        var nbt = itemStack.getOrCreateSubNbt(NBT_TAG);
-
-        if (!isEmpty()) {
-            var contents = defaultContents();
-            for (int i = 0; i < size(); i++) {
-                contents.set(i, getStack(i));
-            }
-            Inventories.writeNbt(nbt, contents);
-        } else if (hasItemsNbt(nbt)) {
-            itemStack.removeSubNbt(NBT_TAG);
-        }
-
         super.markDirty();
+
+        itemStack.set(
+                DataComponentTypes.CONTAINER,
+                ContainerComponent.fromStacks(Arrays.asList(getContents(itemStack)))
+        );
     }
 
     @Override

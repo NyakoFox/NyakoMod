@@ -2,8 +2,8 @@ package gay.nyako.nyakomod.block;
 
 import com.mojang.serialization.MapCodec;
 import gay.nyako.nyakomod.NyakoEntities;
-import gay.nyako.nyakomod.SongPlayer;
 import gay.nyako.nyakomod.screens.NBPScreenHandler;
+import gay.nyako.nyakomod.screens.codecs.NoteBlockPlusScreenData;
 import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockRenderType;
@@ -12,12 +12,8 @@ import net.minecraft.block.BlockWithEntity;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BlockEntityTicker;
 import net.minecraft.block.entity.BlockEntityType;
-import net.minecraft.block.entity.JukeboxBlockEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
-import net.minecraft.item.Item;
-import net.minecraft.item.MusicDiscItem;
-import net.minecraft.network.PacketByteBuf;
 import net.minecraft.screen.ScreenHandler;
 import net.minecraft.screen.ScreenHandlerContext;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -59,13 +55,13 @@ public class NoteBlockPlusBlock extends BlockWithEntity {
     }
 
     @Override
-    public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
+    public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
         if (!world.isClient) {
             //With this call the server will request the client to open the appropriate Screenhandler
             player.openHandledScreen(new ExtendedScreenHandlerFactory() {
                 @Override
-                public void writeScreenOpeningData(ServerPlayerEntity player, PacketByteBuf buf) {
-                    buf.writeBlockPos(pos);
+                public Object getScreenOpeningData(ServerPlayerEntity player) {
+                    return new NoteBlockPlusScreenData(pos);
                 }
 
                 @Override

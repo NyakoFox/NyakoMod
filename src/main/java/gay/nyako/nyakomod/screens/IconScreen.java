@@ -1,17 +1,17 @@
 package gay.nyako.nyakomod.screens;
 
 import com.mojang.blaze3d.systems.RenderSystem;
+import gay.nyako.nyakomod.NyakoComponents;
 import gay.nyako.nyakomod.NyakoMod;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.ingame.HandledScreen;
 import net.minecraft.client.render.GameRenderer;
 import net.minecraft.client.sound.PositionedSoundInstance;
-import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.component.DataComponentTypes;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
@@ -58,6 +58,7 @@ public class IconScreen extends HandledScreen<IconScreenHandler> {
     }
 
     private void renderRecipeBackground(DrawContext context, int mouseX, int mouseY, int x, int y, int scrollOffset) {
+        /*
         for (int i = this.scrollOffset; i < scrollOffset && i < handler.getIconData().size(); ++i) {
             int j = i - this.scrollOffset;
             int k = x + j % 4 * 16;
@@ -69,9 +70,11 @@ public class IconScreen extends HandledScreen<IconScreenHandler> {
             }
             context.drawTexture(TEXTURE, k, m - 1, 0, n, 16, 18);
         }
+        */
     }
 
     private void renderRecipeIcons(DrawContext context, int x, int y, int scrollOffset) {
+        /*
         List<Pair<Identifier, Integer>> list = handler.getIconData();
         for (int i = this.scrollOffset; i < scrollOffset && i < list.size(); ++i) {
             int j = i - this.scrollOffset;
@@ -82,12 +85,11 @@ public class IconScreen extends HandledScreen<IconScreenHandler> {
 
             ItemStack modStack = inputStack.isEmpty() ? new ItemStack(Items.COBBLESTONE) : inputStack.copy();
 
-            var nbt = modStack.getOrCreateNbt();
-            nbt.putString("modelId", list.get(i).getLeft().toString());
-            nbt.putInt("CustomModelData", list.get(i).getRight());
-            modStack.setNbt(nbt);
+            modStack.set(NyakoComponents.CUSTOM_MODEL, list.get(i).getLeft());
+            //nbt.putInt("CustomModelData", list.get(i).getRight());
+            //modStack.setNbt(nbt);
             context.drawItem(modStack, k, m);
-        }
+        }*/
     }
 
     @Override
@@ -140,11 +142,13 @@ public class IconScreen extends HandledScreen<IconScreenHandler> {
     }
 
     private boolean shouldScroll() {
-        return this.canCraft && handler.getIconData().size() > 12;
+        return false;
+        //return this.canCraft && handler.getIconData().size() > 12;
     }
 
     protected int getMaxScroll() {
-        return (handler.getIconData().size() + 4 - 1) / 4 - 3;
+        //return (handler.getIconData().size() + 4 - 1) / 4 - 3;
+        return 0;
     }
 
     private void onInventoryChange() {

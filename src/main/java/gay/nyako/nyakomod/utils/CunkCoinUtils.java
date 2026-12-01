@@ -6,6 +6,8 @@ import gay.nyako.nyakomod.data.CunkCoinData;
 import gay.nyako.nyakomod.data.CunkCoinDataValues;
 import gay.nyako.nyakomod.item.BagOfCoinsItem;
 import gay.nyako.nyakomod.item.CoinItem;
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.NbtComponent;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
@@ -113,7 +115,7 @@ public class CunkCoinUtils {
     }
 
     public static long removeCoinsFromBag(ItemStack stack, long amount, long removed) {
-        NbtCompound tag = stack.getOrCreateNbt();
+        NbtCompound tag = stack.getOrDefault(DataComponentTypes.CUSTOM_DATA, NbtComponent.DEFAULT).copyNbt();
         long bagAmount = 0;
         bagAmount += tag.getInt("copper");
         bagAmount += tag.getInt("gold") * 100L;
@@ -138,7 +140,7 @@ public class CunkCoinUtils {
         tag.putInt("diamond",   map.get(CoinValue.DIAMOND));
         tag.putInt("netherite", map.get(CoinValue.NETHERITE));
 
-        stack.setNbt(tag);
+        stack.set(DataComponentTypes.CUSTOM_DATA, NbtComponent.of(tag));
         return removed;
     }
 
@@ -177,7 +179,7 @@ public class CunkCoinUtils {
             if (item instanceof CoinItem) {
                 total += (long) stack.getCount() * ((CoinItem) item).getCoinValue();
             } else if (item instanceof BagOfCoinsItem) {
-                NbtCompound tag = stack.getOrCreateNbt();
+                NbtCompound tag = stack.getOrDefault(DataComponentTypes.CUSTOM_DATA, NbtComponent.DEFAULT).copyNbt();
                 total += tag.getInt("copper");
                 total += tag.getInt("gold") * 100L;
                 total += tag.getInt("emerald") * 10000L;
@@ -189,7 +191,7 @@ public class CunkCoinUtils {
         if (inventory instanceof PlayerInventory) {
             var trinketBag = getTrinketCoinBag(((PlayerInventory) inventory).player);
             if (trinketBag != null) {
-                NbtCompound tag = trinketBag.getOrCreateNbt();
+                NbtCompound tag = trinketBag.getOrDefault(DataComponentTypes.CUSTOM_DATA, NbtComponent.DEFAULT).copyNbt();
                 total += tag.getInt("copper");
                 total += tag.getInt("gold") * 100L;
                 total += tag.getInt("emerald") * 10000L;
@@ -210,23 +212,22 @@ public class CunkCoinUtils {
     }
 
     public static ItemStack getHungryBag(PlayerEntity player) {
+        if (BagOfCoinsItem.EMPTYING_BAG)
+        {
+            return null;
+        }
+
         var inventory = player.getInventory();
         for (int i = 0; i < inventory.size(); ++i) {
             var stack = inventory.getStack(i);
             if (stack.isOf(NyakoItems.HUNGRY_BAG_OF_COINS)) {
-                NbtCompound tag = stack.getOrCreateNbt();
-                if (!tag.getBoolean("using")) {
-                    return stack;
-                }
+                return stack;
             }
         }
 
         var trinketBag = getTrinketCoinBag(player);
         if (trinketBag != null && trinketBag.isOf(NyakoItems.HUNGRY_BAG_OF_COINS)) {
-            NbtCompound tag = trinketBag.getOrCreateNbt();
-            if (!tag.getBoolean("using")) {
-                return trinketBag;
-            }
+            return trinketBag;
         }
 
         return null;

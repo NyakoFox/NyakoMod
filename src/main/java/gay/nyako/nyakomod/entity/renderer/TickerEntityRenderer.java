@@ -1,12 +1,16 @@
 package gay.nyako.nyakomod.entity.renderer;
 
 import gay.nyako.nyakomod.entity.TickerEntity;
-import net.minecraft.client.render.*;
+import net.minecraft.client.render.OverlayTexture;
+import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.VertexConsumer;
+import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.EntityRenderer;
 import net.minecraft.client.render.entity.EntityRendererFactory;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.Identifier;
-import net.minecraft.util.math.*;
+import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.Vec3i;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
@@ -67,13 +71,13 @@ public class TickerEntityRenderer extends EntityRenderer<TickerEntity> {
             float maxU = (frame + 1) / 6f;
 
             consumer.vertex(vec1.x(), vec1.y(), vec1.z()).color(1.0f, 1.0f, 1.0f, 1.0f).texture(minU, 1.0f)
-                    .overlay(OverlayTexture.DEFAULT_UV).light(15728880).normal(dirVector.getX(), dirVector.getY(), dirVector.getZ()).next();
+                    .overlay(OverlayTexture.DEFAULT_UV).light(15728880).normal(dirVector.getX(), dirVector.getY(), dirVector.getZ());
             consumer.vertex(vec2.x(), vec2.y(), vec2.z()).color(1.0f, 1.0f, 1.0f, 1.0f).texture(minU, 0.0f)
-                    .overlay(OverlayTexture.DEFAULT_UV).light(15728880).normal(dirVector.getX(), dirVector.getY(), dirVector.getZ()).next();
+                    .overlay(OverlayTexture.DEFAULT_UV).light(15728880).normal(dirVector.getX(), dirVector.getY(), dirVector.getZ());
             consumer.vertex(vec3.x(), vec3.y(), vec3.z()).color(1.0f, 1.0f, 1.0f, 1.0f).texture(maxU, 0.0f)
-                    .overlay(OverlayTexture.DEFAULT_UV).light(15728880).normal(dirVector.getX(), dirVector.getY(), dirVector.getZ()).next();
+                    .overlay(OverlayTexture.DEFAULT_UV).light(15728880).normal(dirVector.getX(), dirVector.getY(), dirVector.getZ());
             consumer.vertex(vec4.x(), vec4.y(), vec4.z()).color(1.0f, 1.0f, 1.0f, 1.0f).texture(maxU, 1.0f)
-                    .overlay(OverlayTexture.DEFAULT_UV).light(15728880).normal(dirVector.getX(), dirVector.getY(), dirVector.getZ()).next();
+                    .overlay(OverlayTexture.DEFAULT_UV).light(15728880).normal(dirVector.getX(), dirVector.getY(), dirVector.getZ());
             matrices.pop();
         }
         matrices.pop();

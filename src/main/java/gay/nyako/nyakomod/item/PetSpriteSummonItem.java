@@ -1,14 +1,18 @@
 package gay.nyako.nyakomod.item;
 
+import gay.nyako.nyakomod.NyakoComponents;
 import gay.nyako.nyakomod.NyakoEntities;
+import gay.nyako.nyakomod.components.PetSpriteComponent;
 import gay.nyako.nyakomod.entity.PetSpriteEntity;
 import gay.nyako.nyakomod.screens.PetSpriteScreen;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.item.TooltipContext;
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.NbtComponent;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.text.Text;
 import net.minecraft.util.Hand;
@@ -38,19 +42,12 @@ public class PetSpriteSummonItem extends PetSummonItem<PetSpriteEntity> {
     }
 
     @Override
-    public void appendTooltip(ItemStack itemStack, World world, List<Text> tooltip, TooltipContext tooltipContext) {
-        NbtCompound tag = itemStack.getOrCreateNbt();
-        if (tag.contains("custom_sprite")) {
-            var url = tag.getString("custom_sprite");
+    public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
+        PetSpriteComponent component = stack.getOrDefault(NyakoComponents.PET_SPRITE, PetSpriteComponent.DEFAULT);
 
-            tooltip.add(Text.translatable("item.nyakomod.pet_sprite_summon.tooltip", url));
-        }
-
-        if (tag.contains("pet_size")) {
-            tooltip.add(Text.translatable("item.nyakomod.pet_sprite_summon.tooltip.size", tag.getDouble("pet_size")));
-        }
-
-        if (tag.contains("still")) {
+        tooltip.add(Text.translatable("item.nyakomod.pet_sprite_summon.tooltip", component.url()));
+        tooltip.add(Text.translatable("item.nyakomod.pet_sprite_summon.tooltip.size", component.size()));
+        if (component.still()) {
             tooltip.add(Text.translatable("item.nyakomod.pet_sprite_summon.tooltip.still"));
         }
     }

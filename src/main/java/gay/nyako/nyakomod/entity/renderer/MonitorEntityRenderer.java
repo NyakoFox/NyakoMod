@@ -53,7 +53,11 @@ public class MonitorEntityRenderer extends EntityRenderer<MonitorEntity> {
         matrices.push();
         float pitch = entity.getPitch();
         float entityYaw = entity.getYaw();
-        matrices.multiply(new Quaternionf().rotateXYZ(pitch, (float) Math.toRadians(MathHelper.wrapDegrees(180-entityYaw)), (float) Math.toRadians(180)));
+        matrices.multiply(new Quaternionf().rotateXYZ(
+                (float) Math.toRadians(pitch),
+                (float) Math.toRadians(MathHelper.wrapDegrees(180 - entityYaw)),
+                (float) Math.toRadians(180)
+        ));
 
         matrices.translate(0f, -1f, 0.5f - (1d/16d)/2);
         VertexConsumer vertices = vertexConsumers.getBuffer(getLayer(entity));
@@ -136,12 +140,17 @@ public class MonitorEntityRenderer extends EntityRenderer<MonitorEntity> {
         RenderSystem.enableDepthTest();
         RenderSystem.depthFunc(GL11.GL_LEQUAL);
         RenderSystem.enableCull();
-        BufferBuilder bufferBuilder = Tessellator.getInstance().getBuffer();
-        bufferBuilder.begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_TEXTURE);
-        bufferBuilder.vertex(matrices, x0, y1, z).texture(u0, v1).next();
-        bufferBuilder.vertex(matrices, x1, y1, z).texture(u1, v1).next();
-        bufferBuilder.vertex(matrices, x1, y0, z).texture(u1, v0).next();
-        bufferBuilder.vertex(matrices, x0, y0, z).texture(u0, v0).next();
+
+        BufferBuilder bufferBuilder = Tessellator.getInstance().begin(
+                VertexFormat.DrawMode.QUADS,
+                VertexFormats.POSITION_TEXTURE
+        );
+
+        bufferBuilder.vertex(matrices, x0, y1, z).texture(u0, v1);
+        bufferBuilder.vertex(matrices, x1, y1, z).texture(u1, v1);
+        bufferBuilder.vertex(matrices, x1, y0, z).texture(u1, v0);
+        bufferBuilder.vertex(matrices, x0, y0, z).texture(u0, v0);
+
         BufferRenderer.drawWithGlobalProgram(bufferBuilder.end());
     }
 }

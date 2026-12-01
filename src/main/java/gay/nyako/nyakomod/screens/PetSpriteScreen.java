@@ -1,7 +1,10 @@
 package gay.nyako.nyakomod.screens;
 
+import gay.nyako.nyakomod.NyakoComponents;
 import gay.nyako.nyakomod.NyakoMod;
 import gay.nyako.nyakomod.NyakoNetworking;
+import gay.nyako.nyakomod.components.PetSpriteComponent;
+import gay.nyako.nyakomod.networking.SetPetSpriteSettingsPayload;
 import io.wispforest.owo.ui.base.BaseUIModelScreen;
 import io.wispforest.owo.ui.component.ButtonComponent;
 import io.wispforest.owo.ui.container.FlowLayout;
@@ -11,7 +14,6 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.widget.CheckboxWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.item.ItemStack;
-import net.minecraft.util.Identifier;
 
 public class PetSpriteScreen extends BaseUIModelScreen<FlowLayout> {
     ItemStack item;
@@ -30,38 +32,28 @@ public class PetSpriteScreen extends BaseUIModelScreen<FlowLayout> {
         var checkboxWidget = rootComponent.childById(CheckboxWidget.class, "still-box");
         textElement.setMaxLength(250);
 
-        var nbt = item.getOrCreateNbt();
-        if (nbt.contains("custom_sprite")) {
-            textElement.setText(nbt.getString("custom_sprite"));
-            textElement.setCursorToStart(false);
-        }
-        if (nbt.contains("pet_size")) {
-            petSizeElement.setText(String.valueOf(nbt.getDouble("pet_size")));
-        } else {
-            petSizeElement.setText("2.0");
-        }
+        PetSpriteComponent component = item.getOrDefault(NyakoComponents.PET_SPRITE, PetSpriteComponent.DEFAULT);
+
+        textElement.setText(component.url());
+        textElement.setCursorToStart(false);
+
+        petSizeElement.setText(String.valueOf(component.size()));
         petSizeElement.setCursorToStart(false);
 
-        if (nbt.contains("still")) {
-            checkboxWidget.checked = nbt.getBoolean("still");
-        }
+        checkboxWidget.checked = component.still();
 
         submitButton.onPress(button -> {
-            var value = textElement.getText();
-            if (value.startsWith("https://") && value.endsWith(".png")) {
-                var buf = PacketByteBufs.create();
-                buf.writeString(textElement.getText());
+            var url = textElement.getText();
+            if (url.startsWith("https://") && url.endsWith(".png")) {
+                float size;
 
                 try {
-                    var size = Double.parseDouble(petSizeElement.getText());
-                    buf.writeDouble(size);
+                    size = Float.parseFloat(petSizeElement.getText());
                 } catch (Exception e) {
-                    buf.writeDouble(2);
+                    size = 2.0f;
                 }
 
-                buf.writeBoolean(checkboxWidget.isChecked());
-
-                ClientPlayNetworking.send(NyakoNetworking.PET_SPRITE_SET_URL, buf);
+                ClientPlayNetworking.send(new SetPetSpriteSettingsPayload(url, size, checkboxWidget.isChecked()));
 
                 MinecraftClient.getInstance().setScreen(null);
             }

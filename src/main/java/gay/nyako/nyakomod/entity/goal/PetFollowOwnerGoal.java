@@ -1,20 +1,15 @@
 package gay.nyako.nyakomod.entity.goal;
 
-import java.util.EnumSet;
-
 import gay.nyako.nyakomod.entity.PetEntity;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.LeavesBlock;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.goal.Goal;
-import net.minecraft.entity.ai.pathing.BirdNavigation;
-import net.minecraft.entity.ai.pathing.EntityNavigation;
-import net.minecraft.entity.ai.pathing.LandPathNodeMaker;
-import net.minecraft.entity.ai.pathing.MobNavigation;
-import net.minecraft.entity.ai.pathing.PathNodeType;
-import net.minecraft.entity.passive.TameableEntity;
+import net.minecraft.entity.ai.pathing.*;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldView;
+
+import java.util.EnumSet;
 
 public class PetFollowOwnerGoal
         extends Goal {
@@ -127,7 +122,7 @@ public class PetFollowOwnerGoal
     }
 
     private boolean canTeleportTo(BlockPos pos) {
-        PathNodeType pathNodeType = LandPathNodeMaker.getLandNodeType(this.world, pos.mutableCopy());
+        PathNodeType pathNodeType = LandPathNodeMaker.getLandNodeType(new PathContext(this.world, tameable), pos.mutableCopy());
         if (pathNodeType != PathNodeType.WALKABLE) {
             return false;
         }

@@ -1,6 +1,5 @@
 package gay.nyako.nyakomod;
 
-import net.minecraft.block.Blocks;
 import net.minecraft.data.family.BlockFamilies;
 import net.minecraft.data.family.BlockFamily;
 

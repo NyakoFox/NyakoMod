@@ -1,8 +1,10 @@
 package gay.nyako.nyakomod.mixin;
 
+import gay.nyako.nyakomod.NyakoComponents;
 import gay.nyako.nyakomod.NyakoCriteria;
 import gay.nyako.nyakomod.NyakoMod;
 import gay.nyako.nyakomod.access.PlayerEntityAccess;
+import gay.nyako.nyakomod.components.PlayerMilkSourceComponent;
 import gay.nyako.nyakomod.inventory.ShulkerBoxInventory;
 import gay.nyako.nyakomod.utils.NyakoUtils;
 import net.minecraft.entity.EntityType;
@@ -95,11 +97,11 @@ public abstract class PlayerEntityMixin extends LivingEntity implements PlayerEn
         return this.dataTracker.get(MILK_TIMER);
     }
 
-    @Inject(at = @At("TAIL"), method = "initDataTracker()V")
-    private void initDataTracker(CallbackInfo ci) {
-        this.dataTracker.startTracking(MILK, 10);
-        this.dataTracker.startTracking(MILK_SATURATION, 2);
-        this.dataTracker.startTracking(MILK_TIMER, 0);
+    @Inject(at = @At("TAIL"), method = "initDataTracker")
+    private void initDataTracker(DataTracker.Builder builder, CallbackInfo ci) {
+        builder.add(MILK, 10);
+        builder.add(MILK_SATURATION, 2);
+        builder.add(MILK_TIMER, 0);
     }
 
     @Inject(at = @At("TAIL"), method = "writeCustomDataToNbt(Lnet/minecraft/nbt/NbtCompound;)V")
@@ -167,15 +169,7 @@ public abstract class PlayerEntityMixin extends LivingEntity implements PlayerEn
 
                 var milkStack = Items.MILK_BUCKET.getDefaultStack();
 
-                NbtCompound nbt = milkStack.getOrCreateNbt();
-                nbt.putBoolean("isFromPlayer", true);
-                nbt.putUuid("playerUuid", this.getUuid());
-                NbtCompound nbtDisplay = nbt.getCompound(ItemStack.DISPLAY_KEY);
-                NbtList nbtLore = nbtDisplay.getList(ItemStack.LORE_KEY, NbtElement.STRING_TYPE);
-                nbtLore.add(NbtString.of(Text.Serialization.toJsonString(Text.translatable("item.nyakomod.milk_bucket.tooltip", this.getName()).formatted(Formatting.GRAY))));
-                nbtDisplay.put(ItemStack.LORE_KEY, nbtLore);
-                nbt.put(ItemStack.DISPLAY_KEY, nbtDisplay);
-                milkStack.setNbt(nbt);
+                milkStack.set(NyakoComponents.PLAYER_MILK_SOURCE, new PlayerMilkSourceComponent(this.getName()));
 
                 ItemStack itemStack2 = ItemUsage.exchangeStack(itemStack, player, milkStack);
 

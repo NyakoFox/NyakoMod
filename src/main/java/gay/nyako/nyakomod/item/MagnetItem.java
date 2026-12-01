@@ -1,15 +1,21 @@
 package gay.nyako.nyakomod.item;
 
 import gay.nyako.nyakomod.NyakoBlocks;
-import net.minecraft.client.item.TooltipContext;
+import gay.nyako.nyakomod.NyakoComponents;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ExperienceOrbEntity;
 import net.minecraft.entity.ItemEntity;
-import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.*;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.ItemUsageContext;
+import net.minecraft.item.Items;
+import net.minecraft.item.tooltip.TooltipType;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.stat.Stats;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Formatting;
@@ -19,7 +25,6 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
@@ -28,25 +33,20 @@ public class MagnetItem extends Item {
         super(settings);
     }
 
+    private void sendBreakStatus(Item item, ServerPlayerEntity player)
+    {
+        // We can't send a status (since this isn't an equipment), so let's play the sound
+        // Not gonna bother figuring out the status packet...
+        player.playSound(SoundEvents.ENTITY_ITEM_BREAK, 1.0f, 0.9f + player.getWorld().random.nextFloat() * 0.2f);
+        player.incrementStat(Stats.BROKEN.getOrCreateStat(item));
+    }
+
     @Override
     public void inventoryTick(ItemStack stack, World world, Entity entity, int slot, boolean selected) {
         if (!isEnabled(stack)) return;
 
         if (!isUsable(stack)) {
             return;
-        }
-
-        if (world.getTime() % 20 == 0) {
-            var broken = stack.damage(1, world.random, null);
-            if (broken) {
-                if (entity instanceof LivingEntity livingEntity) {
-                    livingEntity.playEquipmentBreakEffects(stack);
-                }
-
-                var nbt = stack.getOrCreateNbt();
-                nbt.putBoolean("enabled", false);
-                return;
-            }
         }
 
         var pos = entity.getPos();
@@ -63,6 +63,17 @@ public class MagnetItem extends Item {
             var vecNormalized = vec.normalize();
             var vecNormalizedScaled = vecNormalized.multiply(0.04 * Math.max(8 - distance, 0));
             currentEntity.setVelocity(vecNormalizedScaled);
+        }
+
+        if (!(entity instanceof ServerPlayerEntity playerEntity)) return;
+
+        if (world.getTime() % 20 == 0) {
+            stack.damage(1, (ServerWorld) world, playerEntity, ((item) -> sendBreakStatus(item, playerEntity)));
+            if (stack.isEmpty()) {
+                playerEntity.playEquipmentBreakEffects(stack);
+
+                stack.set(NyakoComponents.MAGNET_ENABLED, false);
+            }
         }
     }
 
@@ -88,7 +99,6 @@ public class MagnetItem extends Item {
     @Override
     public TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand) {
         var stack = user.getStackInHand(hand);
-        var nbt = stack.getOrCreateNbt();
 
         if (!isUsable(stack))
         {
@@ -97,10 +107,10 @@ public class MagnetItem extends Item {
             return TypedActionResult.success(stack);
         }
 
-        if (nbt.contains("enabled")) {
-            nbt.putBoolean("enabled", !nbt.getBoolean("enabled"));
+        if (stack.getOrDefault(NyakoComponents.MAGNET_ENABLED, false)) {
+            stack.set(NyakoComponents.MAGNET_ENABLED, false);
         } else {
-            nbt.putBoolean("enabled", true);
+            stack.set(NyakoComponents.MAGNET_ENABLED, true);
         }
 
         if (isEnabled(stack)) {
@@ -130,17 +140,11 @@ public class MagnetItem extends Item {
     public boolean isEnabled(ItemStack stack) {
         if (!isUsable(stack)) return false;
 
-        if (stack.hasNbt()) {
-            var nbt = stack.getNbt();
-            if (nbt != null && nbt.contains("enabled")) {
-                return nbt.getBoolean("enabled");
-            }
-        }
-        return false;
+        return stack.getOrDefault(NyakoComponents.MAGNET_ENABLED, false);
     }
 
     @Override
-    public void appendTooltip(ItemStack stack, @Nullable World world, List<Text> tooltip, TooltipContext context) {
+    public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
         if (isUsable(stack)) {
             tooltip.add(Text.literal("Right click to toggle").formatted(Formatting.GRAY));
             if (isEnabled(stack)) {
@@ -151,6 +155,6 @@ public class MagnetItem extends Item {
         } else {
             tooltip.add(Text.literal("Needs repaired using a Charged Iron Block!").formatted(Formatting.RED));
         }
-        super.appendTooltip(stack, world, tooltip, context);
+        super.appendTooltip(stack, context, tooltip, type);
     }
 }

@@ -1,13 +1,15 @@
 package gay.nyako.nyakomod.mixin;
 
+import gay.nyako.nyakomod.NyakoEnchantmentTags;
 import gay.nyako.nyakomod.NyakoItems;
-import gay.nyako.nyakomod.NyakoMod;
 import gay.nyako.nyakomod.access.LivingEntityAccess;
 import gay.nyako.nyakomod.access.PlayerEntityAccess;
 import gay.nyako.nyakomod.data.CunkCoinData;
+import gay.nyako.nyakomod.enchantment.NyakoEnchantmentEffectComponentTypes;
 import gay.nyako.nyakomod.utils.CunkCoinUtils;
 import net.minecraft.enchantment.EnchantmentHelper;
-import net.minecraft.enchantment.Enchantments;
+import net.minecraft.enchantment.effect.EnchantmentEffectEntry;
+import net.minecraft.enchantment.effect.EnchantmentValueEffect;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
@@ -24,26 +26,24 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.RegistryKey;
-import net.minecraft.registry.RegistryKeys;
+import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
 import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
-import net.minecraft.world.dimension.DimensionType;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
 
 @Mixin(LivingEntity.class)
 public abstract class LivingEntityMixin extends Entity implements LivingEntityAccess {
@@ -51,16 +51,39 @@ public abstract class LivingEntityMixin extends Entity implements LivingEntityAc
 		super(type, world);
 	}
 
-	private static final UUID MILK_BOOST_ID = UUID.fromString("4cfe098c-ef25-462e-8c06-41964634ab1a");
-	private static final UUID MILK_ATTACK_SPEED_ID = UUID.fromString("8959b2d5-086d-4d00-8fb0-e7cd7bc75342");
-	private static final EntityAttributeModifier MILK_BOOST = new EntityAttributeModifier(MILK_BOOST_ID, "Milk speed boost", 0.2f, EntityAttributeModifier.Operation.MULTIPLY_TOTAL);
-	private static final EntityAttributeModifier MILK_ATTACK_SPEED = new EntityAttributeModifier(MILK_ATTACK_SPEED_ID, "Milk attack speed", 0.4f, EntityAttributeModifier.Operation.MULTIPLY_TOTAL);
+	@Unique
+    private static final Identifier MILK_BOOST_ID =
+			Identifier.of("nyakomod", "milk_boost");
 
-	private boolean fromSpawner = false;
-	private float coinMultiplier = 1.0f;
-	private boolean bossBar = false;
+	@Unique
+    private static final Identifier MILK_ATTACK_SPEED_ID =
+			Identifier.of("nyakomod", "milk_attack_speed");
 
-	private ServerBossBar serverBossBar = null;
+	@Unique
+    private static final EntityAttributeModifier MILK_BOOST =
+			new EntityAttributeModifier(
+					MILK_BOOST_ID,
+					0.2,
+					EntityAttributeModifier.Operation.ADD_MULTIPLIED_TOTAL
+			);
+
+	@Unique
+    private static final EntityAttributeModifier MILK_ATTACK_SPEED =
+			new EntityAttributeModifier(
+					MILK_ATTACK_SPEED_ID,
+					0.4,
+					EntityAttributeModifier.Operation.ADD_MULTIPLIED_TOTAL
+			);
+
+	@Unique
+    private boolean fromSpawner = false;
+	@Unique
+    private float coinMultiplier = 1.0f;
+	@Unique
+    private boolean bossBar = false;
+
+	@Unique
+    private ServerBossBar serverBossBar = null;
 
 	@Override
 	public void setFromSpawner(boolean bool) {
@@ -88,7 +111,7 @@ public abstract class LivingEntityMixin extends Entity implements LivingEntityAc
 	}
 
 	@Shadow
-	public abstract EntityAttributeInstance getAttributeInstance(EntityAttribute attribute);
+	public abstract EntityAttributeInstance getAttributeInstance(RegistryEntry<EntityAttribute> attribute);
 
 	@Shadow
 	protected PlayerEntity attackingPlayer;
@@ -190,7 +213,7 @@ public abstract class LivingEntityMixin extends Entity implements LivingEntityAc
 		}
 		else if (type == EntityType.CREEPER)
 		{
-			if (EnchantmentHelper.hasSilkTouch(attackingPlayer.getMainHandStack()))
+			if (EnchantmentHelper.hasAnyEnchantmentsIn(attackingPlayer.getMainHandStack(), NyakoEnchantmentTags.DROPS_ENTITY_BLOCK))
 			{
 				dropItem(NyakoItems.CREEPER);
 				ci.cancel();
@@ -199,7 +222,7 @@ public abstract class LivingEntityMixin extends Entity implements LivingEntityAc
 		}
 		else if (type == EntityType.WITHER)
 		{
-			if (EnchantmentHelper.hasSilkTouch(attackingPlayer.getMainHandStack()))
+			if (EnchantmentHelper.hasAnyEnchantmentsIn(attackingPlayer.getMainHandStack(), NyakoEnchantmentTags.DROPS_ENTITY_BLOCK))
 			{
 				//dropItem(NyakoItems.WITHER);
 				// Check WitherEntityMixin instead
@@ -226,7 +249,7 @@ public abstract class LivingEntityMixin extends Entity implements LivingEntityAc
 			baseCoinAmount *= (slime.getSize() / 5d);
 		}
 
-		Identifier dimensionId = getWorld().getDimensionKey().getValue();
+		Identifier dimensionId = getWorld().getRegistryKey().getValue();
 		baseCoinAmount *= coinData.getMultiplier(dimensionId);
 
 		// NBT conditions
@@ -256,16 +279,6 @@ public abstract class LivingEntityMixin extends Entity implements LivingEntityAc
 		// get item in main hand
 		ItemStack handStack = attackingPlayer.getMainHandStack();
 
-		double bonus = 1;
-		// 10% bonus for looting
-		bonus += (0.10 * EnchantmentHelper.getLevel(Enchantments.LOOTING, handStack));
-		// 2% bonus for fire aspect
-		bonus += (0.02 * EnchantmentHelper.getLevel(Enchantments.FIRE_ASPECT, handStack));
-		// 2% bonus for flame
-		bonus += (0.02 * EnchantmentHelper.getLevel(Enchantments.FLAME, handStack));
-
-		coinAmount *= bonus;
-
 		// if the player has luck, increase it by their luck level.
 		// the luck status effect gives you +1 luck, so this should be 20% more coins if you have it...
 		coinAmount += coinAmount * (0.2 * attackingPlayer.getLuck());
@@ -284,10 +297,16 @@ public abstract class LivingEntityMixin extends Entity implements LivingEntityAc
 		float localDifficulty = getWorld().getLocalDifficulty(getBlockPos()).getLocalDifficulty();
 		coinAmount += coinAmount * (0.12 * (localDifficulty / 6.75));
 
-		// drop less if the player has the curse of cunkless enchant
-		if (EnchantmentHelper.getLevel(NyakoMod.CUNKLESS_CURSE_ENCHANTMENT, handStack) > 0) {
-			coinAmount *= 0.5;
+		float[] modifiedCoinAmount = {(float) coinAmount};
+		for (ItemStack armorStack : attackingPlayer.getArmorItems()) {
+			EnchantmentHelper.forEachEnchantment(armorStack, (enchantment, level) -> {
+				for (EnchantmentEffectEntry<EnchantmentValueEffect> effect : enchantment.value().getEffect(NyakoEnchantmentEffectComponentTypes.COIN_DROP_MODIFIER)) {
+					modifiedCoinAmount[0] = effect.effect().apply(level, getWorld().getRandom(), modifiedCoinAmount[0]);
+				}
+			});
 		}
+
+		coinAmount = modifiedCoinAmount[0];
 
 		if (((LivingEntityAccess)this).isFromSpawner()) {
 			coinAmount *= 0.05; // Harshly drop if the entity was spawned from a spawner
@@ -312,43 +331,43 @@ public abstract class LivingEntityMixin extends Entity implements LivingEntityAc
 		if (netherite > 0) dropStack(new ItemStack(NyakoItems.NETHERITE_COIN, netherite));
 	}
 
-	@Inject(at = @At("HEAD"), method = "applyMovementEffects(Lnet/minecraft/util/math/BlockPos;)V")
-	private void applyMovementEffects(BlockPos pos, CallbackInfo ci) {
+	@Inject(at = @At("HEAD"), method = "applyMovementEffects(Lnet/minecraft/server/world/ServerWorld;Lnet/minecraft/util/math/BlockPos;)V")
+	private void applyMovementEffects(ServerWorld world, BlockPos pos, CallbackInfo ci) {
 		var entity = (LivingEntity)(Object)this;
 
 		if (!(entity instanceof PlayerEntity player)) {
 			return;
 		}
 
-		if (player.getWorld().isClient()) {
+		if (world.isClient()) {
 			return;
 		}
 
-		EntityAttributeInstance entityAttributeSpeedInstance = getAttributeInstance(EntityAttributes.GENERIC_MOVEMENT_SPEED);
-		if (entityAttributeSpeedInstance == null) {
+		EntityAttributeInstance speedInstance = getAttributeInstance(EntityAttributes.GENERIC_MOVEMENT_SPEED);
+
+		if (speedInstance == null) {
 			return;
 		}
-		EntityAttributeInstance entityAttributeAttackSpeedInstance = getAttributeInstance(EntityAttributes.GENERIC_ATTACK_SPEED);
-		if (entityAttributeAttackSpeedInstance == null) {
+
+		EntityAttributeInstance attackSpeedInstance = getAttributeInstance(EntityAttributes.GENERIC_ATTACK_SPEED);
+
+		if (attackSpeedInstance == null) {
 			return;
 		}
 
 		var playerAccess = (PlayerEntityAccess)player;
 
 		if (playerAccess.getMilk() >= 18) {
-			if (!entityAttributeSpeedInstance.hasModifier(MILK_BOOST)) {
-				entityAttributeSpeedInstance.addTemporaryModifier(MILK_BOOST);
+			if (!speedInstance.hasModifier(MILK_BOOST_ID)) {
+				speedInstance.addTemporaryModifier(MILK_BOOST);
 			}
-			if (!entityAttributeAttackSpeedInstance.hasModifier(MILK_ATTACK_SPEED)) {
-				entityAttributeAttackSpeedInstance.addTemporaryModifier(MILK_ATTACK_SPEED);
+
+			if (!attackSpeedInstance.hasModifier(MILK_ATTACK_SPEED_ID)) {
+				attackSpeedInstance.addTemporaryModifier(MILK_ATTACK_SPEED);
 			}
 		} else {
-			if (entityAttributeSpeedInstance.hasModifier(MILK_BOOST)) {
-				entityAttributeSpeedInstance.removeModifier(MILK_BOOST.getId());
-			}
-			if (entityAttributeAttackSpeedInstance.hasModifier(MILK_ATTACK_SPEED)) {
-				entityAttributeAttackSpeedInstance.removeModifier(MILK_ATTACK_SPEED.getId());
-			}
+			speedInstance.removeModifier(MILK_BOOST_ID);
+			attackSpeedInstance.removeModifier(MILK_ATTACK_SPEED_ID);
 		}
 	}
 }

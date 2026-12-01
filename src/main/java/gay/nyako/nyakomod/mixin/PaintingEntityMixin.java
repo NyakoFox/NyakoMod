@@ -5,7 +5,6 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.decoration.painting.PaintingEntity;
 import net.minecraft.entity.decoration.painting.PaintingVariant;
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
@@ -24,7 +23,9 @@ public abstract class PaintingEntityMixin extends Entity {
 
     @Override
     public void tick() {
-        if (getVariant().value() == NyakoPaintingVariants.HEDGEHOG_ECHIDNA)
+        var key = getVariant().getKey();
+
+        if (key.isPresent() && (key.get() == NyakoPaintingVariants.HEDGEHOG_ECHIDNA))
         {
             if (age > 2)
             {

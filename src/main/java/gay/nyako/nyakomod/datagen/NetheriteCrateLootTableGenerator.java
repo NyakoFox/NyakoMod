@@ -11,13 +11,20 @@ import net.minecraft.loot.function.EnchantWithLevelsLootFunction;
 import net.minecraft.loot.function.SetCountLootFunction;
 import net.minecraft.loot.provider.number.ConstantLootNumberProvider;
 import net.minecraft.loot.provider.number.UniformLootNumberProvider;
-import net.minecraft.util.Identifier;
+import net.minecraft.registry.RegistryKey;
+import net.minecraft.registry.RegistryWrapper;
 
 import java.util.function.BiConsumer;
 
 public class NetheriteCrateLootTableGenerator implements LootTableGenerator {
+    private final RegistryWrapper.WrapperLookup registryLookup;
+
+    public NetheriteCrateLootTableGenerator(RegistryWrapper.WrapperLookup registryLookup) {
+        this.registryLookup = registryLookup;
+    }
+
     @Override
-    public void accept(BiConsumer<Identifier, LootTable.Builder> exporter) {
+    public void accept(BiConsumer<RegistryKey<LootTable>, LootTable.Builder> exporter) {
         exporter.accept(NyakoLoot.NETHERITE_CRATE_LOOT_TABLE,
                 LootTable.builder().pool(
                         LootPool.builder()
@@ -28,7 +35,7 @@ public class NetheriteCrateLootTableGenerator implements LootTableGenerator {
                                 .with(ItemEntry.builder(NyakoItems.FLINT_AND_STEEL_PLUS).weight(4).apply(SetCountLootFunction.builder(ConstantLootNumberProvider.create(1.0f))))
                                 .with(ItemEntry.builder(Items.DIAMOND).weight(16).apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(1.0f, 3.0f))))
                                 .with(ItemEntry.builder(Items.EMERALD).weight(16).apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(1.0f, 3.0f))))
-                                .with(ItemEntry.builder(Items.BOOK).weight(8).apply(EnchantWithLevelsLootFunction.builder(ConstantLootNumberProvider.create(70.0f)).allowTreasureEnchantments()))
+                                .with(ItemEntry.builder(Items.BOOK).weight(8).apply(EnchantWithLevelsLootFunction.builder(registryLookup, ConstantLootNumberProvider.create(70.0f))))
                                 .with(ItemEntry.builder(NyakoItems.GOLD_COIN).weight(8).apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(30.0f, 60.0f))))
                                 .with(ItemEntry.builder(NyakoItems.EMERALD_COIN).weight(4).apply(SetCountLootFunction.builder(UniformLootNumberProvider.create(6.0f, 20.0f))))
                                 .rolls(ConstantLootNumberProvider.create(6))

@@ -1,6 +1,7 @@
 package gay.nyako.nyakomod.item;
 
 import gay.nyako.nyakomod.NyakoNetworking;
+import gay.nyako.nyakomod.networking.SmitePlayerPayload;
 import io.netty.buffer.Unpooled;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.entity.EntityType;
@@ -22,8 +23,7 @@ public class StaffOfSmitingItem extends Item {
     @Override
     public boolean postHit(ItemStack stack, LivingEntity target, LivingEntity attacker) {
         if (target instanceof PlayerEntity) {
-            PacketByteBuf passedData = new PacketByteBuf(Unpooled.buffer());
-            ServerPlayNetworking.send((ServerPlayerEntity) target, NyakoNetworking.PLAYER_SMITE, passedData);
+            ServerPlayNetworking.send((ServerPlayerEntity) target, new SmitePlayerPayload());
         }
         LightningEntity lightningBolt = new LightningEntity(EntityType.LIGHTNING_BOLT, target.getWorld());
         lightningBolt.setCosmetic(true);

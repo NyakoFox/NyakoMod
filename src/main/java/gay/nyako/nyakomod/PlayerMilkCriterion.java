@@ -22,24 +22,17 @@ public class PlayerMilkCriterion extends AbstractCriterion<PlayerMilkCriterion.C
     }
 
     public record Conditions(Optional<LootContextPredicate> player, Optional<ItemPredicate> item) implements AbstractCriterion.Conditions {
-        public static final Codec<Conditions> CODEC = RecordCodecBuilder.
-                create(
-                        instance -> instance.group(
-                                Codecs.createStrictOptionalFieldCodec(
-                                        LootContextPredicate.CODEC, "player"
-                                ).forGetter(
-                                        Conditions::player
-                                ),
-                                Codecs.createStrictOptionalFieldCodec(
-                                        ItemPredicate.CODEC, "item"
-                                ).forGetter(
-                                        Conditions::item
-                                )
-                        ).apply(
-                                instance,
-                                Conditions::new
-                        )
-                );
+        public static final Codec<Conditions> CODEC = RecordCodecBuilder.create(
+                instance -> instance.group(
+                        LootContextPredicate.CODEC
+                                .optionalFieldOf("player")
+                                .forGetter(Conditions::player),
+
+                        ItemPredicate.CODEC
+                                .optionalFieldOf("item")
+                                .forGetter(Conditions::item)
+                ).apply(instance, Conditions::new)
+        );
 
         public static AdvancementCriterion<Conditions> any() {
             return NyakoCriteria.PLAYER_MILKED.create(new Conditions(Optional.empty(), Optional.empty()));

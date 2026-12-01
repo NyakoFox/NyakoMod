@@ -1,0 +1,57 @@
+{
+	"outcomes": [
+		{
+			"type": "nyakomod:repeat",
+			"count": 35,
+			"outcomes": [
+				{
+					"type": "nyakomod:item",
+					"item": "nyakomod:present",
+					"count": 1
+				}
+			]
+		},
+		{
+			"type": "nyakomod:item",
+			"item": "nyakomod:present",
+			"count": 1,
+            "components": {
+                "minecraft:container": [
+                    {
+                        "slot": 0,
+                        "item": {
+                            "id": "minecraft:emerald"
+                        }
+                    },
+                    {
+                        "slot": 1,
+                        "item": {
+                            "id": "minecraft:diamond"
+                        }
+                    },
+                    {
+                        "slot": 2,
+                        "item": {
+                            "count": 8,
+                            "id": "minecraft:lapis_lazuli"
+                        }
+                    },
+                    {
+                        "slot": 3,
+                        "item": {
+                            "count": 4,
+                            "id": "minecraft:iron_ingot"
+                        }
+                    },
+                    {
+                        "slot": 4,
+                        "item": {
+                            "count": 16,
+                            "id": "minecraft:copper_ingot"
+                        }
+                    }
+                ]
+            }
+		}
+	]
+}

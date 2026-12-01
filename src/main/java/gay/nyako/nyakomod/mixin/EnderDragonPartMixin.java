@@ -1,6 +1,5 @@
 package gay.nyako.nyakomod.mixin;
 
-import eu.pb4.placeholders.api.TextParserUtils;
 import gay.nyako.nyakomod.NyakoItems;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
@@ -9,14 +8,8 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.ItemUsage;
 import net.minecraft.item.Items;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
-import net.minecraft.nbt.NbtList;
-import net.minecraft.nbt.NbtString;
 import net.minecraft.sound.SoundEvents;
-import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
-import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
 import net.minecraft.world.World;
 import net.minecraft.world.event.GameEvent;

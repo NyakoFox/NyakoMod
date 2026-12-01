@@ -1,31 +1,32 @@
 package gay.nyako.nyakomod;
 
-import net.fabricmc.yarn.constants.MiningLevels;
+import net.minecraft.block.Block;
 import net.minecraft.item.Items;
 import net.minecraft.item.ToolMaterial;
 import net.minecraft.recipe.Ingredient;
-import net.minecraft.util.Lazy;
+import net.minecraft.registry.tag.BlockTags;
+import net.minecraft.registry.tag.TagKey;
 
 import java.util.function.Supplier;
 
 public enum NyakoToolMaterials implements ToolMaterial {
-    MEGA_DIAMOND(MiningLevels.DIAMOND, 1561 * 9, 1.0f, 10.0f, 10, () -> Ingredient.ofItems(Items.DIAMOND_BLOCK)),
-    DIAMOND_WOOD(MiningLevels.WOOD, 1561, 2.0f, 0.0f, 10, () -> Ingredient.ofItems(Items.DIAMOND));
+    MEGA_DIAMOND(1561 * 9, 1.0f, 10.0f, 10, () -> Ingredient.ofItems(Items.DIAMOND_BLOCK), BlockTags.INCORRECT_FOR_DIAMOND_TOOL),
+    DIAMOND_WOOD(1561, 2.0f, 0.0f, 10, () -> Ingredient.ofItems(Items.DIAMOND), BlockTags.INCORRECT_FOR_WOODEN_TOOL);
 
-    private final int miningLevel;
     private final int itemDurability;
     private final float miningSpeed;
     private final float attackDamage;
     private final int enchantability;
-    private final Lazy<Ingredient> repairIngredient;
+    private final Supplier<Ingredient> repairIngredient;
+    private final TagKey<Block> inverseTag;
 
-    private NyakoToolMaterials(int miningLevel, int itemDurability, float miningSpeed, float attackDamage, int enchantability, Supplier<Ingredient> repairIngredient) {
-        this.miningLevel = miningLevel;
+    NyakoToolMaterials(int itemDurability, float miningSpeed, float attackDamage, int enchantability, Supplier<Ingredient> repairIngredient, TagKey<Block> inverseTag) {
         this.itemDurability = itemDurability;
         this.miningSpeed = miningSpeed;
         this.attackDamage = attackDamage;
         this.enchantability = enchantability;
-        this.repairIngredient = new Lazy<Ingredient>(repairIngredient);
+        this.repairIngredient = repairIngredient;
+        this.inverseTag = inverseTag;
     }
 
     @Override
@@ -44,8 +45,8 @@ public enum NyakoToolMaterials implements ToolMaterial {
     }
 
     @Override
-    public int getMiningLevel() {
-        return this.miningLevel;
+    public TagKey<Block> getInverseTag() {
+        return this.inverseTag;
     }
 
     @Override

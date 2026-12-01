@@ -1,8 +1,8 @@
 package gay.nyako.nyakomod.command;
 
 import com.mojang.brigadier.CommandDispatcher;
-import gay.nyako.nyakomod.utils.ChatPrefixes;
 import gay.nyako.nyakomod.access.ServerPlayerEntityAccess;
+import gay.nyako.nyakomod.utils.ChatPrefixes;
 import net.minecraft.server.command.CommandManager;
 import net.minecraft.server.command.ServerCommandSource;
 import net.minecraft.server.network.ServerPlayerEntity;

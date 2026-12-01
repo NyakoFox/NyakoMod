@@ -6,8 +6,7 @@ import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.ai.goal.*;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
 import net.minecraft.entity.attribute.EntityAttributes;
-import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.mob.*;
+import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -16,7 +15,7 @@ import net.minecraft.text.Text;
 import net.minecraft.world.World;
 
 public class HerobrineEntity extends HostileEntity {
-    public HerobrineEntity(EntityType<? extends HerobrineEntity> entityType, World world) {
+    public HerobrineEntity(EntityType<? extends HostileEntity> entityType, World world) {
         super(entityType, world);
         setInvulnerable(true);
         setAiDisabled(true);

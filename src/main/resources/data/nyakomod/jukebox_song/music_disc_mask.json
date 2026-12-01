@@ -1,0 +1,8 @@
+{
+  "sound_event": "nyakomod:music_disc.mask",
+  "description": {
+    "translate": "jukebox_song.nyakomod.music_disc_mask"
+  },
+  "length_in_seconds": 174,
+  "comparator_output": 2
+}

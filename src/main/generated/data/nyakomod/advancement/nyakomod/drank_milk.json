@@ -1,0 +1,29 @@
+{
+  "parent": "nyakomod:nyakomod/root",
+  "criteria": {
+    "consume_item": {
+      "conditions": {
+        "item": {
+          "items": "minecraft:milk_bucket"
+        }
+      },
+      "trigger": "minecraft:consume_item"
+    }
+  },
+  "display": {
+    "description": {
+      "translate": "Drink a refreshing bucket of milk"
+    },
+    "icon": {
+      "count": 1,
+      "id": "minecraft:bone"
+    },
+    "title": "Bone Generator"
+  },
+  "requirements": [
+    [
+      "consume_item"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

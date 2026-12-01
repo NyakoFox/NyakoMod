@@ -1,32 +1,36 @@
 package gay.nyako.nyakomod.screens;
 
-import gay.nyako.nyakomod.NyakoMod;
-import gay.nyako.nyakomod.utils.CunkCoinUtils;
 import gay.nyako.nyakomod.NyakoItems;
+import gay.nyako.nyakomod.NyakoMod;
 import gay.nyako.nyakomod.NyakoNetworking;
+import gay.nyako.nyakomod.networking.ShopPurchasePayload;
+import gay.nyako.nyakomod.utils.CunkCoinUtils;
 import gay.nyako.stickers.Sticker;
 import gay.nyako.stickers.StickerPack;
-import gay.nyako.stickers.StickerSystem;
 import gay.nyako.stickers.StickersMod;
 import io.netty.buffer.Unpooled;
 import io.wispforest.owo.ui.base.BaseUIModelHandledScreen;
 import io.wispforest.owo.ui.base.BaseUIModelScreen;
-import io.wispforest.owo.ui.component.*;
+import io.wispforest.owo.ui.component.ButtonComponent;
+import io.wispforest.owo.ui.component.Components;
+import io.wispforest.owo.ui.component.LabelComponent;
 import io.wispforest.owo.ui.container.Containers;
 import io.wispforest.owo.ui.container.FlowLayout;
 import io.wispforest.owo.ui.container.GridLayout;
-import io.wispforest.owo.ui.core.*;
+import io.wispforest.owo.ui.core.Color;
+import io.wispforest.owo.ui.core.CursorStyle;
+import io.wispforest.owo.ui.core.Insets;
+import io.wispforest.owo.ui.core.Sizing;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.tooltip.TooltipComponent;
-import net.minecraft.client.item.TooltipContext;
 import net.minecraft.entity.player.PlayerInventory;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.network.PacketByteBuf;
-import net.minecraft.text.Style;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
-import net.minecraft.util.Identifier;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -119,11 +123,7 @@ public class CunkShopHandledScreen extends BaseUIModelHandledScreen<FlowLayout, 
                 return;
             }
 
-            PacketByteBuf passedData = new PacketByteBuf(Unpooled.buffer());
-            passedData.writeIdentifier(handler.shopId);
-            passedData.writeInt(selectedEntry);
-            passedData.writeInt(purchaseAmount);
-            ClientPlayNetworking.send(NyakoNetworking.CUNK_SHOP_PURCHASE, passedData);
+            ClientPlayNetworking.send(new ShopPurchasePayload(handler.shopId, selectedEntry, purchaseAmount));
             player.getInventory().markDirty();
 
         });
@@ -328,7 +328,7 @@ public class CunkShopHandledScreen extends BaseUIModelHandledScreen<FlowLayout, 
     }
 
     public void addItem(ItemStack stack, FlowLayout rootComponent) {
-        var tooltip = stack.getTooltip(MinecraftClient.getInstance().player, TooltipContext.Default.ADVANCED);
+        var tooltip = stack.getTooltip(Item.TooltipContext.DEFAULT, MinecraftClient.getInstance().player, TooltipType.ADVANCED);
         var tooltipComponents = new ArrayList<TooltipComponent>();
         for (var text : tooltip) {
             tooltipComponents.add(TooltipComponent.of(text.asOrderedText()));

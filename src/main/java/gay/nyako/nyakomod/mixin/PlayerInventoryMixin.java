@@ -1,10 +1,13 @@
 package gay.nyako.nyakomod.mixin;
 
-import gay.nyako.nyakomod.utils.CunkCoinUtils;
+import gay.nyako.nyakomod.NyakoComponents;
 import gay.nyako.nyakomod.NyakoItems;
 import gay.nyako.nyakomod.item.BagOfCoinsItem;
 import gay.nyako.nyakomod.item.CoinItem;
 import gay.nyako.nyakomod.item.DevNullItem;
+import gay.nyako.nyakomod.utils.CunkCoinUtils;
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.NbtComponent;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.Item;
@@ -44,8 +47,7 @@ public abstract class PlayerInventoryMixin {
 		for (int i = 0; i < inventory.size(); ++i) {
 			var s = inventory.getStack(i);
 			if (s.isOf(NyakoItems.ENCUMBERING_STONE)) {
-				var nbt = s.getNbt();
-				if (nbt == null || !nbt.contains("locked") || nbt.getBoolean("locked")) {
+				if (s.getOrDefault(NyakoComponents.ENCUMBERING_STONE_LOCKED, true)) {
 					cir.setReturnValue(false);
 					cir.cancel();
 				}
@@ -58,10 +60,12 @@ public abstract class PlayerInventoryMixin {
 		for (int i = 0; i < inventory.size(); ++i) {
 			var s = inventory.getStack(i);
 			if (s.isOf(NyakoItems.DEV_NULL)) {
-				var stored = DevNullItem.getStoredItem(s);
-				if (stored != null && ItemStack.canCombine(stack, stored)) {
-					var nbt = s.getNbt();
+				var stored = DevNullItem.getStoredItem(s, player.getRegistryManager());
+				if (stored != null && ItemStack.areItemsAndComponentsEqual(stack, stored)) {
+					NbtCompound nbt = s.getOrDefault(DataComponentTypes.CUSTOM_DATA, NbtComponent.DEFAULT).copyNbt();
 					nbt.putInt("stored_count", nbt.getInt("stored_count") + stack.getCount());
+					s.set(DataComponentTypes.CUSTOM_DATA, NbtComponent.of(nbt));
+
 					stack.setCount(0);
 					cir.setReturnValue(true);
 					cir.cancel();
@@ -71,13 +75,13 @@ public abstract class PlayerInventoryMixin {
 		}
 
 		var item = stack.getItem();
-		if (item instanceof CoinItem) {
+		if (item instanceof CoinItem coin) {
 			var hungryBag = CunkCoinUtils.getHungryBag(player);
 
 			if (hungryBag != null) {
-				NbtCompound tag = hungryBag.getOrCreateNbt();
-				var coin = (CoinItem)item;
-				tag.putInt(coin.getCoinKey(), tag.getInt(coin.getCoinKey()) + stack.getCount());
+				NbtCompound tag = hungryBag.getOrDefault(DataComponentTypes.CUSTOM_DATA, NbtComponent.DEFAULT).copyNbt();
+                tag.putInt(coin.getCoinKey(), tag.getInt(coin.getCoinKey()) + stack.getCount());
+				hungryBag.set(DataComponentTypes.CUSTOM_DATA, NbtComponent.of(tag));
 
 				((BagOfCoinsItem) hungryBag.getItem()).rebalance(hungryBag);
 

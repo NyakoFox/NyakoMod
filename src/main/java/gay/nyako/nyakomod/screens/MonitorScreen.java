@@ -1,22 +1,17 @@
 package gay.nyako.nyakomod.screens;
 
 import gay.nyako.nyakomod.NyakoMod;
-import gay.nyako.nyakomod.NyakoNetworking;
 import gay.nyako.nyakomod.entity.MonitorEntity;
+import gay.nyako.nyakomod.networking.MonitorMovePayload;
+import gay.nyako.nyakomod.networking.MonitorSetURLPayload;
 import io.wispforest.owo.ui.base.BaseUIModelScreen;
 import io.wispforest.owo.ui.component.ButtonComponent;
 import io.wispforest.owo.ui.component.CheckboxComponent;
 import io.wispforest.owo.ui.component.DiscreteSliderComponent;
 import io.wispforest.owo.ui.container.FlowLayout;
-
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
-import net.minecraft.network.PacketByteBuf;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.math.BlockPos;
 
 public class MonitorScreen extends BaseUIModelScreen<FlowLayout> {
     MonitorEntity monitorEntity;
@@ -53,52 +48,30 @@ public class MonitorScreen extends BaseUIModelScreen<FlowLayout> {
         fillModeElement.checked(monitorEntity.getFillMode());
 
         leftButton.onPress(button -> {
-            var buf = PacketByteBufs.create();
-            buf.writeUuid(monitorEntity.getUuid());
-            buf.writeDouble(-1f);
-            buf.writeDouble(0);
-            buf.writeDouble(0);
-            ClientPlayNetworking.send(NyakoNetworking.MONITOR_MOVE, buf);
+            ClientPlayNetworking.send(new MonitorMovePayload(monitorEntity.getUuid(), -1, 0, 0));
         });
 
         rightButton.onPress(button -> {
-            var buf = PacketByteBufs.create();
-            buf.writeUuid(monitorEntity.getUuid());
-            buf.writeDouble(1f);
-            buf.writeDouble(0);
-            buf.writeDouble(0);
-            ClientPlayNetworking.send(NyakoNetworking.MONITOR_MOVE, buf);
+            ClientPlayNetworking.send(new MonitorMovePayload(monitorEntity.getUuid(), 1, 0, 0));
         });
 
         upButton.onPress(button -> {
-            var buf = PacketByteBufs.create();
-            buf.writeUuid(monitorEntity.getUuid());
-            buf.writeDouble(0);
-            buf.writeDouble(1f);
-            buf.writeDouble(0);
-            ClientPlayNetworking.send(NyakoNetworking.MONITOR_MOVE, buf);
+            ClientPlayNetworking.send(new MonitorMovePayload(monitorEntity.getUuid(), 0, 1, 0));
         });
 
         downButton.onPress(button -> {
-            var buf = PacketByteBufs.create();
-            buf.writeUuid(monitorEntity.getUuid());
-            buf.writeDouble(0);
-            buf.writeDouble(-1f);
-            buf.writeDouble(0);
-            ClientPlayNetworking.send(NyakoNetworking.MONITOR_MOVE, buf);
+            ClientPlayNetworking.send(new MonitorMovePayload(monitorEntity.getUuid(), 0, -1, 0));
         });
 
         assert submitButton != null;
         submitButton.onPress(button -> {
-            var buf = PacketByteBufs.create();
-            buf.writeString(textElement.getText());
-            buf.writeUuid(monitorEntity.getUuid());
-
-            buf.writeInt((int) widthElement.discreteValue());
-            buf.writeInt((int) heightElement.discreteValue());
-            buf.writeBoolean(fillModeElement.isChecked());
-
-            ClientPlayNetworking.send(NyakoNetworking.MONITOR_SET_URL, buf);
+            ClientPlayNetworking.send(new MonitorSetURLPayload(
+                    textElement.getText(),
+                    monitorEntity.getUuid(),
+                    (int) widthElement.discreteValue(),
+                    (int) heightElement.discreteValue(),
+                    fillModeElement.isChecked()
+            ));
 
             MinecraftClient.getInstance().setScreen(null);
         });

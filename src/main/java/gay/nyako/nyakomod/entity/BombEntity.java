@@ -41,7 +41,7 @@ public class BombEntity extends ThrownItemEntity {
     }
 
     private ParticleEffect getParticleParameters() {
-        ItemStack itemStack = this.getItem();
+        ItemStack itemStack = this.getStack();
         if (itemStack.isEmpty())
         {
             itemStack = new ItemStack(getDefaultItem(), 1);

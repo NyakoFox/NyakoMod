@@ -1,7 +1,8 @@
 package gay.nyako.nyakomod.compat;
 
-import gay.nyako.nyakomod.recipe.FletchingRecipe;
 import gay.nyako.nyakomod.NyakoMod;
+import gay.nyako.nyakomod.NyakoRecipeTypes;
+import gay.nyako.nyakomod.recipe.FletchingRecipe;
 import gay.nyako.nyakomod.screens.FletchingTableScreenHandler;
 import me.shedaniel.rei.api.client.plugins.REIClientPlugin;
 import me.shedaniel.rei.api.client.registry.category.CategoryRegistry;
@@ -23,7 +24,7 @@ public class NyakoModREIClientPlugin implements REIClientPlugin {
 
     @Override
     public void registerDisplays(DisplayRegistry registry) {
-        registry.registerFiller(FletchingRecipe.class, FletchingREIDisplay::new);
+        registry.registerRecipeFiller(FletchingRecipe.class, NyakoRecipeTypes.FLETCHING, FletchingREIDisplay::new);
     }
 
     @Override

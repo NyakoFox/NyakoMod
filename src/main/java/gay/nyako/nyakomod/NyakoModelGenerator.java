@@ -5,15 +5,15 @@ import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricModelProvider;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.enums.BlockFace;
 import net.minecraft.data.client.*;
-import net.minecraft.registry.Registries;
 import net.minecraft.state.property.Properties;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Pair;
 import net.minecraft.util.math.Direction;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Locale;
+import java.util.Optional;
 
 import static net.minecraft.data.client.BlockStateModelGenerator.createSingletonBlockState;
 
@@ -307,7 +307,19 @@ public class NyakoModelGenerator extends FabricModelProvider {
         itemModelGenerator.register(NyakoItems.HUNGRY_BAG_OF_COINS, Models.GENERATED);
 
         // Music discs
-        NyakoDiscs.registerModels(itemModelGenerator);
+        itemModelGenerator.register(NyakoItems.MUSIC_DISC_WOLVES, Models.GENERATED);
+        itemModelGenerator.register(NyakoItems.MUSIC_DISC_MASK, Models.GENERATED);
+        itemModelGenerator.register(NyakoItems.MUSIC_DISC_CLUNK, Models.GENERATED);
+        itemModelGenerator.register(NyakoItems.MUSIC_DISC_MERRY, Models.GENERATED);
+        itemModelGenerator.register(NyakoItems.MUSIC_DISC_SAY_IT_AINT_SO, Models.GENERATED);
+        itemModelGenerator.register(NyakoItems.MUSIC_DISC_MOONLIGHT, Models.GENERATED);
+        itemModelGenerator.register(NyakoItems.MUSIC_DISC_WELCOME, Models.GENERATED);
+        itemModelGenerator.register(NyakoItems.MUSIC_DISC_SKIBIDI, Models.GENERATED);
+        itemModelGenerator.register(NyakoItems.MUSIC_DISC_MERRY2, Models.GENERATED);
+        itemModelGenerator.register(NyakoItems.MUSIC_DISC_SKIBIDI_REAL, Models.GENERATED);
+        itemModelGenerator.register(NyakoItems.MUSIC_DISC_DONT_TAP_THE_GLASS, Models.GENERATED);
+        itemModelGenerator.register(NyakoItems.MUSIC_DISC_ICEMAN, Models.GENERATED);
+        itemModelGenerator.register(NyakoItems.MUSIC_DISC_GAMERS_DELIGHT, Models.GENERATED);
 
         // Various gacha items
         itemModelGenerator.register(NyakoItems.DISCORD_GACHA, Models.GENERATED);

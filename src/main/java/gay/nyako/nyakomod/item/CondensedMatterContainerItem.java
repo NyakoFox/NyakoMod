@@ -2,10 +2,10 @@ package gay.nyako.nyakomod.item;
 
 import gay.nyako.nyakomod.utils.ChatPrefixes;
 import gay.nyako.nyakomod.utils.ChatUtils;
-import net.minecraft.client.item.TooltipContext;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -33,7 +33,7 @@ public class CondensedMatterContainerItem extends Item {
     public TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand) {
         ItemStack itemStack = user.getStackInHand(hand);
         if (!world.isClient()) {
-            user.playSound(SoundEvents.ENTITY_ITEM_PICKUP, SoundCategory.MASTER, 0.2f, ((user.getRandom().nextFloat() - user.getRandom().nextFloat()) * 0.7f + 1.0f) * 2.0f);
+            user.playSoundToPlayer(SoundEvents.ENTITY_ITEM_PICKUP, SoundCategory.MASTER, 0.2f, ((user.getRandom().nextFloat() - user.getRandom().nextFloat()) * 0.7f + 1.0f) * 2.0f);
 
             Optional<RegistryEntry.Reference<Item>> randomItem = Registries.ITEM.getRandom(world.random);
             if (randomItem.isEmpty()) return TypedActionResult.fail(itemStack);
@@ -51,7 +51,7 @@ public class CondensedMatterContainerItem extends Item {
     }
 
     @Override
-    public void appendTooltip(ItemStack itemStack, World world, List<Text> tooltip, TooltipContext tooltipContext) {
+    public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
         tooltip.add(Text.translatable("item.nyakomod.condensed_matter_container.open_tooltip")
                 .setStyle(Style.EMPTY.withColor(Formatting.GRAY).withItalic(true)));
     }

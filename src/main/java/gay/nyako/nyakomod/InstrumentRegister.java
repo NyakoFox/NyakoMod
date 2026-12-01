@@ -13,12 +13,12 @@ public class InstrumentRegister {
 
     public InstrumentRegister(String name, RegistryEntry.Reference<SoundEvent> neutralSound) {
         this.neutralSound = neutralSound.value();
-        ids[0] = new Identifier("nyakomod:" + name + "_2");
-        ids[1] = new Identifier("nyakomod:" + name + "_3");
-        ids[2] = new Identifier("nyakomod:" + name + "_4");
-        ids[3] = new Identifier("nyakomod:" + name + "_6");
-        ids[4] = new Identifier("nyakomod:" + name + "_7");
-        ids[5] = new Identifier("nyakomod:" + name + "_t8");
+        ids[0] = NyakoMod.id(name + "_2");
+        ids[1] = NyakoMod.id(name + "_3");
+        ids[2] = NyakoMod.id(name + "_4");
+        ids[3] = NyakoMod.id(name + "_6");
+        ids[4] = NyakoMod.id(name + "_7");
+        ids[5] = NyakoMod.id(name + "_t8");
 
         for (var i = 0; i < ids.length; i++) {
             soundEvents[i] = SoundEvent.of(ids[i]);

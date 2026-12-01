@@ -1,25 +1,27 @@
 package gay.nyako.nyakomod.item;
 
-import gay.nyako.nyakomod.NyakoItems;
-import net.fabricmc.fabric.api.item.v1.FabricItemSettings;
-import net.minecraft.entity.ItemEntity;
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.FoodComponents;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.util.Hand;
-import net.minecraft.util.TypedActionResult;
+import net.minecraft.util.UseAction;
 import net.minecraft.world.World;
-import net.minecraft.world.event.GameEvent;
 
 public class HeartBerryItem extends Item {
-    public HeartBerryItem(FabricItemSettings settings) {
+    public HeartBerryItem(Item.Settings settings) {
         super(settings);
     }
 
-    public int getMaxUseTime(ItemStack stack) {
+    @Override
+    public int getMaxUseTime(ItemStack stack, LivingEntity user) {
         return 8;
+    }
+
+    @Override
+    public UseAction getUseAction(ItemStack stack) {
+        return UseAction.EAT;
     }
 
     @Override
@@ -28,6 +30,6 @@ public class HeartBerryItem extends Item {
         if (user instanceof PlayerEntity playerEntity) {
             playerEntity.getItemCooldownManager().set(this, 5);
         }
-        return user.eatFood(world, stack);
+        return super.finishUsing(stack, world, user);
     }
 }

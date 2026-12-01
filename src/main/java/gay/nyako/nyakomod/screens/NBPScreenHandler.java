@@ -1,10 +1,10 @@
 package gay.nyako.nyakomod.screens;
 
 import gay.nyako.nyakomod.NyakoScreenHandlers;
+import gay.nyako.nyakomod.screens.codecs.NoteBlockPlusScreenData;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.ItemStack;
-import net.minecraft.network.PacketByteBuf;
 import net.minecraft.screen.ScreenHandler;
 import net.minecraft.screen.ScreenHandlerContext;
 import net.minecraft.util.math.BlockPos;
@@ -14,10 +14,9 @@ public class NBPScreenHandler extends ScreenHandler {
 
     public BlockPos blockPos;
 
-    public NBPScreenHandler(int syncId, PlayerInventory inventory, PacketByteBuf buf) {
+    public NBPScreenHandler(int syncId, PlayerInventory inventory, NoteBlockPlusScreenData data) {
         this(syncId, inventory, ScreenHandlerContext.EMPTY);
-
-        blockPos = buf.readBlockPos();
+        blockPos = data.blockPos();
     }
 
     public NBPScreenHandler(int syncId, PlayerInventory inventory, ScreenHandlerContext context) {

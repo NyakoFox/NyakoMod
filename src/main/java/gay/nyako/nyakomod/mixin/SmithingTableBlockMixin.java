@@ -1,7 +1,10 @@
 package gay.nyako.nyakomod.mixin;
 
 import gay.nyako.nyakomod.block.SmithingTableBlockEntity;
-import net.minecraft.block.*;
+import net.minecraft.block.BlockEntityProvider;
+import net.minecraft.block.BlockState;
+import net.minecraft.block.CraftingTableBlock;
+import net.minecraft.block.SmithingTableBlock;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -19,7 +22,7 @@ import java.util.List;
 
 @Mixin(SmithingTableBlock.class)
 public class SmithingTableBlockMixin extends CraftingTableBlock implements BlockEntityProvider {
-    private static final Identifier CONTENTS = new Identifier("contents");
+    private static final Identifier CONTENTS = Identifier.of("contents");
 
     public SmithingTableBlockMixin(Settings settings) {
         super(settings);
@@ -54,7 +57,7 @@ public class SmithingTableBlockMixin extends CraftingTableBlock implements Block
         if (blockEntity instanceof SmithingTableBlockEntity smithingTableBlockEntity) {
             if (!world.isClient && player.isCreative() && !smithingTableBlockEntity.isEmpty()) {
                 ItemStack itemStack = new ItemStack(this);
-                blockEntity.setStackNbt(itemStack);
+                blockEntity.setStackNbt(itemStack, player.getRegistryManager());
                 ItemEntity itemEntity = new ItemEntity(world, (double)pos.getX() + 0.5, (double)pos.getY() + 0.5, (double)pos.getZ() + 0.5, itemStack);
                 itemEntity.setToDefaultPickupDelay();
                 world.spawnEntity(itemEntity);
