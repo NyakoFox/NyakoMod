@@ -120,16 +120,12 @@ public class NyakoItems {
     public static final Item ENDER_GEM                  = register("ender_gem",                 new Item(new Item.Settings().rarity(Rarity.EPIC)));
     public static final Item ECHO_PEARL                 = register("echo_pearl",                new EchoPearlItem(new Item.Settings().rarity(Rarity.EPIC).maxCount(16)));
 
-    public static final Item MUSIC_DISC_WOLVES = register("music_disc_wolves", new Item(new Item.Settings().maxCount(1).rarity(Rarity.RARE).jukeboxPlayable(NyakoJukeboxSongs.WOLVES)));
-    public static final Item MUSIC_DISC_MASK = register("music_disc_mask", new Item(new Item.Settings().maxCount(1).rarity(Rarity.RARE).jukeboxPlayable(NyakoJukeboxSongs.MASK)));
     public static final Item MUSIC_DISC_CLUNK = register("music_disc_clunk", new Item(new Item.Settings().maxCount(1).rarity(Rarity.RARE).jukeboxPlayable(NyakoJukeboxSongs.CLUNK)));
     public static final Item MUSIC_DISC_MERRY = register("music_disc_merry", new Item(new Item.Settings().maxCount(1).rarity(Rarity.RARE).jukeboxPlayable(NyakoJukeboxSongs.MERRY)));
     public static final Item MUSIC_DISC_SAY_IT_AINT_SO = register("music_disc_say_it_aint_so", new Item(new Item.Settings().maxCount(1).rarity(Rarity.RARE).jukeboxPlayable(NyakoJukeboxSongs.SAY_IT_AINT_SO)));
     public static final Item MUSIC_DISC_MOONLIGHT = register("music_disc_moonlight", new Item(new Item.Settings().maxCount(1).rarity(Rarity.RARE).jukeboxPlayable(NyakoJukeboxSongs.MOONLIGHT)));
     public static final Item MUSIC_DISC_WELCOME = register("music_disc_welcome", new Item(new Item.Settings().maxCount(1).rarity(Rarity.RARE).jukeboxPlayable(NyakoJukeboxSongs.WELCOME)));
-    public static final Item MUSIC_DISC_SKIBIDI = register("music_disc_skibidi", new Item(new Item.Settings().maxCount(1).rarity(Rarity.RARE).jukeboxPlayable(NyakoJukeboxSongs.SKIBIDI)));
     public static final Item MUSIC_DISC_MERRY2 = register("music_disc_merry2", new Item(new Item.Settings().maxCount(1).rarity(Rarity.RARE).jukeboxPlayable(NyakoJukeboxSongs.MERRY2)));
-    public static final Item MUSIC_DISC_SKIBIDI_REAL = register("music_disc_skibidi_real", new Item(new Item.Settings().maxCount(1).rarity(Rarity.RARE).jukeboxPlayable(NyakoJukeboxSongs.SKIBIDI_REAL)));
     public static final Item MUSIC_DISC_ICEMAN = register("music_disc_iceman", new Item(new Item.Settings().maxCount(1).rarity(Rarity.RARE).jukeboxPlayable(NyakoJukeboxSongs.ICEMAN)));
     public static final Item MUSIC_DISC_DONT_TAP_THE_GLASS = register("music_disc_dont_tap_the_glass", new Item(new Item.Settings().maxCount(1).rarity(Rarity.RARE).jukeboxPlayable(NyakoJukeboxSongs.DONT_TAP_THE_GLASS)));
     public static final Item MUSIC_DISC_GAMERS_DELIGHT = register("music_disc_gamers_delight", new Item(new Item.Settings().maxCount(1).rarity(Rarity.RARE).jukeboxPlayable(NyakoJukeboxSongs.GAMERS_DELIGHT)));

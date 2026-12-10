@@ -106,16 +106,12 @@ public class NyakoItemGroups {
                 entries.add(NyakoItems.GLOWING_OBSIDIAN);
                 entries.add(NyakoItems.ENDER_GEM);
                 entries.add(NyakoItems.ECHO_PEARL);
-                entries.add(NyakoItems.MUSIC_DISC_WOLVES);
-                entries.add(NyakoItems.MUSIC_DISC_MASK);
                 entries.add(NyakoItems.MUSIC_DISC_CLUNK);
                 entries.add(NyakoItems.MUSIC_DISC_MERRY);
                 entries.add(NyakoItems.MUSIC_DISC_SAY_IT_AINT_SO);
                 entries.add(NyakoItems.MUSIC_DISC_MOONLIGHT);
                 entries.add(NyakoItems.MUSIC_DISC_WELCOME);
-                entries.add(NyakoItems.MUSIC_DISC_SKIBIDI);
                 entries.add(NyakoItems.MUSIC_DISC_MERRY2);
-                entries.add(NyakoItems.MUSIC_DISC_SKIBIDI_REAL);
                 entries.add(NyakoItems.MUSIC_DISC_ICEMAN);
                 entries.add(NyakoItems.MUSIC_DISC_DONT_TAP_THE_GLASS);
                 entries.add(NyakoItems.MUSIC_DISC_GAMERS_DELIGHT);

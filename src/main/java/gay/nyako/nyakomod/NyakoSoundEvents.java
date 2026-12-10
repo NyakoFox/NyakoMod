@@ -11,7 +11,6 @@ import net.minecraft.util.Identifier;
 public class NyakoSoundEvents {
     public static final SoundEvent SUPER_LUIGI          = register("super_luigi");
     public static final SoundEvent DISCORD              = register("discord");
-    public static final SoundEvent WOLVES               = register("wolves");
     public static final SoundEvent COIN_COLLECT         = register("coin_collect");
     public static final SoundEvent SPUNCH_BLOCK         = register("vine_boom");
     public static final SoundEvent TRUE_BLOCK           = register("true");
@@ -26,16 +25,12 @@ public class NyakoSoundEvents {
 
     public static final SoundEvent ENTITY_BOMB_THROW    = register("entity.bomb.throw");
 
-    public static final RegistryEntry.Reference<SoundEvent> MUSIC_DISC_WOLVES = registerReference("music_disc.wolves");
-    public static final RegistryEntry.Reference<SoundEvent> MUSIC_DISC_MASK = registerReference("music_disc.mask");
     public static final RegistryEntry.Reference<SoundEvent> MUSIC_DISC_CLUNK = registerReference("music_disc.clunk");
     public static final RegistryEntry.Reference<SoundEvent> MUSIC_DISC_MERRY = registerReference("music_disc.merry");
     public static final RegistryEntry.Reference<SoundEvent> MUSIC_DISC_SAY_IT_AINT_SO = registerReference("music_disc.say_it_aint_so");
     public static final RegistryEntry.Reference<SoundEvent> MUSIC_DISC_MOONLIGHT = registerReference("music_disc.moonlight");
     public static final RegistryEntry.Reference<SoundEvent> MUSIC_DISC_WELCOME = registerReference("music_disc.welcome");
-    public static final RegistryEntry.Reference<SoundEvent> MUSIC_DISC_SKIBIDI = registerReference("music_disc.skibidi");
     public static final RegistryEntry.Reference<SoundEvent> MUSIC_DISC_MERRY2 = registerReference("music_disc.merry2");
-    public static final RegistryEntry.Reference<SoundEvent> MUSIC_DISC_SKIBIDI_REAL = registerReference("music_disc.skibidi_real");
     public static final RegistryEntry.Reference<SoundEvent> MUSIC_DISC_DONT_TAP_THE_GLASS = registerReference("music_disc.dont_tap_the_glass");
     public static final RegistryEntry.Reference<SoundEvent> MUSIC_DISC_ICEMAN = registerReference("music_disc.iceman");
     public static final RegistryEntry.Reference<SoundEvent> MUSIC_DISC_GAMERS_DELIGHT = registerReference("music_disc.gamers_delight");

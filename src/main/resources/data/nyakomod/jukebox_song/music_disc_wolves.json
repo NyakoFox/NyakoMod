@@ -1,8 +1,0 @@
-{
-  "sound_event": "nyakomod:music_disc.wolves",
-  "description": {
-    "translate": "jukebox_song.nyakomod.music_disc_wolves"
-  },
-  "length_in_seconds": 301,
-  "comparator_output": 1
-}

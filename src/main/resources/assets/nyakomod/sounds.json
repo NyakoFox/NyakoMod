@@ -23,12 +23,6 @@
             "nyakomod:coin_collect"
         ]
     },
-    "wolves": {
-        "subtitle": "subtitles.nyakomod.wolves",
-        "sounds": [
-            "nyakomod:wolves"
-        ]
-    },
     "discord": {
         "subtitle": "subtitles.nyakomod.discord",
         "sounds": [
@@ -84,22 +78,6 @@
 		"subtitle": "subtitles.entity.bomb.throw"
 	},
 
-    "music_disc.mask": {
-        "sounds": [
-            {
-                "name": "nyakomod:music_disc/mask",
-                "stream": true
-            }
-        ]
-    },
-    "music_disc.wolves": {
-        "sounds": [
-            {
-                "name": "nyakomod:music_disc/wolves",
-                "stream": true
-            }
-        ]
-    },
     "music_disc.clunk": {
         "sounds": [
             {
@@ -140,26 +118,10 @@
             }
         ]
     },
-  "music_disc.skibidi": {
-    "sounds": [
-      {
-        "name": "nyakomod:music_disc/skibidi",
-        "stream": true
-      }
-    ]
-  },
   "music_disc.merry2": {
     "sounds": [
       {
         "name": "nyakomod:music_disc/merry2",
-        "stream": true
-      }
-    ]
-  },
-  "music_disc.skibidi_real": {
-    "sounds": [
-      {
-        "name": "nyakomod:music_disc/skibidi_real",
         "stream": true
       }
     ]

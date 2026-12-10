@@ -307,16 +307,12 @@ public class NyakoModelGenerator extends FabricModelProvider {
         itemModelGenerator.register(NyakoItems.HUNGRY_BAG_OF_COINS, Models.GENERATED);
 
         // Music discs
-        itemModelGenerator.register(NyakoItems.MUSIC_DISC_WOLVES, Models.GENERATED);
-        itemModelGenerator.register(NyakoItems.MUSIC_DISC_MASK, Models.GENERATED);
         itemModelGenerator.register(NyakoItems.MUSIC_DISC_CLUNK, Models.GENERATED);
         itemModelGenerator.register(NyakoItems.MUSIC_DISC_MERRY, Models.GENERATED);
         itemModelGenerator.register(NyakoItems.MUSIC_DISC_SAY_IT_AINT_SO, Models.GENERATED);
         itemModelGenerator.register(NyakoItems.MUSIC_DISC_MOONLIGHT, Models.GENERATED);
         itemModelGenerator.register(NyakoItems.MUSIC_DISC_WELCOME, Models.GENERATED);
-        itemModelGenerator.register(NyakoItems.MUSIC_DISC_SKIBIDI, Models.GENERATED);
         itemModelGenerator.register(NyakoItems.MUSIC_DISC_MERRY2, Models.GENERATED);
-        itemModelGenerator.register(NyakoItems.MUSIC_DISC_SKIBIDI_REAL, Models.GENERATED);
         itemModelGenerator.register(NyakoItems.MUSIC_DISC_DONT_TAP_THE_GLASS, Models.GENERATED);
         itemModelGenerator.register(NyakoItems.MUSIC_DISC_ICEMAN, Models.GENERATED);
         itemModelGenerator.register(NyakoItems.MUSIC_DISC_GAMERS_DELIGHT, Models.GENERATED);

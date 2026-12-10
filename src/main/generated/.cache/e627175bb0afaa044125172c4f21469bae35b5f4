@@ -1,7 +1,7 @@
-// 1.21.1	2026-12-06T20:04:27.9977823	NyakoMod/Loot Tables
+// 1.21.1	2026-12-10T02:29:43.2240072	NyakoMod/Loot Tables
 146eaba22c8ecd3e1be85c1b0a5ddcb6f80d6306 data\nyakomod\loot_table\gameplay\fishing\iron_crate.json
 a1d13e7436b41382713e6f488a7513ba5af5412f data\nyakomod\loot_table\gameplay\fishing\golden_crate.json
-3d3e43930c2f8f209f8431f9c140d2970b5e03a1 data\nyakomod\loot_table\gameplay\fishing\wooden_crate.json
 a0b9fba08215d608dcd0d75ffe252e8ff33cb1c0 data\nyakomod\loot_table\gameplay\fishing\crates.json
+3d3e43930c2f8f209f8431f9c140d2970b5e03a1 data\nyakomod\loot_table\gameplay\fishing\wooden_crate.json
 530a9aaf4503afaf69e769d62cfaff105bffaaa6 data\nyakomod\loot_table\gameplay\fishing\diamond_crate.json
 1474c8651ff0930e72a1120e193ec01b8ce24412 data\nyakomod\loot_table\gameplay\fishing\netherite_crate.json

@@ -1,9 +1,9 @@
-// 1.21.1	2026-12-06T20:04:27.9997835	NyakoMod/Advancements
+// 1.21.1	2026-12-10T02:29:43.2250134	NyakoMod/Advancements
 c0a5191d685e8e29b466e86d302e3d5f0ae1ec98 data\nyakomod\advancement\nyakomod\dragon_milked.json
 a1f84dbcd15280ddf3954d7fca212f3fc8af7030 data\nyakomod\advancement\nyakomod\diamond_coin.json
 97e846f0743aeed1622489b7bf7e2c467a411659 data\nyakomod\advancement\nyakomod\drank_milk.json
 25c66ac68612b918cf252368a53208600411492a data\nyakomod\advancement\nyakomod\player_milked.json
-51226d95c6cd9b4d59c5e07e4052dfd8683eec5a data\nyakomod\advancement\nyakomod\horse_milked.json
 c9216cbe8a35f2b5d2f8aa2c4acf2fa9052604cf data\nyakomod\advancement\nyakomod\root.json
+51226d95c6cd9b4d59c5e07e4052dfd8683eec5a data\nyakomod\advancement\nyakomod\horse_milked.json
 521ad589c994f3623b43f75976a8ffff106654fe data\nyakomod\advancement\nyakomod\ender_gem.json
 02ccf35a38817876f603a776330b2c73b21e8d8b data\nyakomod\advancement\nyakomod\netherite_coin.json
